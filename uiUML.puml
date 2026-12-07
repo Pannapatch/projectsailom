@@ -1,0 +1,307 @@
+@startuml
+class ui.game.component.SecurityTerminal {
+- GameManager gameManager
+- Runnable onClose
+- Runnable onVeteranAssistance
+- Runnable onMiniGame
+- Runnable onRoomUpdated
+- Label terminalStatus
+- Label terminalTimer
+- Label passwordBonusLabel
+- Label terminalMessage
+- Label validationSummary
+- VBox rulesBox
+- TextField passwordField
+- List<PasswordRule> displayedRules
+- List<Label> ruleStatusLabels
+- Button submitButton
+- Button veteranAssistButton
+- Button miniGameButton
+- DropShadow terminalGlow
+- Timeline terminalGlowAnimation
+- Room selectedRoom
+- boolean submissionLocked
+- void createTerminal()
+- Button terminalButton(String)
++ void open(Room)
++ void clearSelection()
++ Room getSelectedRoom()
++ void setMessage(String)
++ void refresh()
+- void rebuildRules()
+- void refreshRuleIndicators()
+- void submitPassword()
+- String formatBonusTime(double)
+- String roomTimerText(Room)
++ void startTerminalGlow()
++ void stopTerminalGlow()
+}
+
+
+class ui.game.shipmap.RoomCardView {
+- Room room
+- Rectangle outline
+- Label timerLabel
+- Label statusLabel
+- double mapX
+- double mapY
+- double cardWidth
+- double cardHeight
+- Function<Room,String> timerFormatter
+- DropShadow hoverGlow
+- Timeline glowTransition
+- boolean hovering
+- RoomStatus lastGlowStatus
+- RoomStatus previousStatus
++ Room getRoom()
++ double getMapX()
++ double getMapY()
++ double getCardWidth()
++ double getCardHeight()
+- void animateGlow(boolean)
+- Color getStatusGlowColor()
+- void updateBackgroundColor()
++ void updateAppearance()
+}
+
+
+class ui.game.component.HowToPlayDialog {
+- StackPane overlay
+- Runnable onOpen
+- Runnable onClose
+- VBox createDialog()
+- VBox createSection(String,String,String)
++ void open()
++ void close()
++ boolean isOpen()
+}
+
+
+class ui.game.shipmap.ShipMapView {
++ {static} double MAP_WIDTH
++ {static} double MAP_HEIGHT
+- GameManager gameManager
+- Supplier<Boolean> interactionBlocked
+- Pane drawing
+- List<RoomCardView> roomCards
+- Group scaledMap
+- Scale mapScale
+- void configureDrawing()
+- void scaleMap()
+- void addRoomCards(Function<Room,String>,Consumer<Room>)
++ void updateRooms()
++ RoomCardView getRoomCard(Room)
+}
+
+
+class ui.game.component.MissionResultScreen {
+- GameManager gameManager
+- Runnable onRestart
+- VBox card
+- ParallelTransition activeTransition
+- boolean transitioning
+- void configureCard()
++ void show()
+- VBox createStatBlock(String,Label)
+- Label createLabel(String,double,Color,boolean)
+- Region createDivider()
+- void playRestartTransition()
++ void hide()
+}
+
+
+class ui.component.SpaceBackground {
+- Random random
+- List<Animation> animations
+- boolean blueprintStyle
+- ImageView background
+- ColorAdjust backgroundLight
+- void createBackgroundImage(String)
+- void createNebula()
+- Circle createNebulaCircle(double,Color)
+- void animateNebula(Circle,double,double)
+- void createStars()
+- void createVignette()
+- void startBackgroundAnimations()
++ void stopAnimations()
+}
+
+
+class ui.component.MeteorField {
+- Pane layer
+- Random random
+- double minimumDelay
+- double delayVariation
+- List<Animation> activeAnimations
+- boolean running
+- PauseTransition nextMeteor
++ void start()
++ void stop()
+- void scheduleNextMeteor()
+- void createMeteor()
+}
+
+
+class ui.game.BlueprintScreen {
+- {static} double MISSION_DURATION_SECONDS
+- GameManager gameManager
+- GameSpeedController speedController
+- Label crewLabel
+- Label missionTimerLabel
+- Label missionMessageLabel
+- ProgressBar missionProgress
+- StackPane terminalLayer
+- StackPane miniGameLayer
+- MissionResultScreen missionResultScreen
+- SecurityTerminal securityTerminal
+- HowToPlayDialog howToPlayDialog
+- SpaceBackground spaceBackground
+- Pane meteorLayer
+- MeteorField meteorField
+- boolean gameTimerActive
+- boolean shouldResumeAfterHelp
+- ShipMapView shipMap
+- SignalSequencePane activeMiniGame
+- Point2D terminalOrigin
+- long previousFrame
+- double missionRemaining
+- boolean terminalOpen
+- boolean missionFinished
+- boolean announcedSixMinutes
+- boolean announcedThreeMinutes
+- boolean announcedOneMinute
+- AnimationTimer gameTimer
++ void start()
++ void stop()
+- Node createMainLayout()
+- void configureOverlayLayers()
+- void openTerminal(Room)
+- void closeTerminal()
+- void refreshTerminal()
+- void handleTerminalRoomUpdated()
+- void requestVeteranAssistance()
+- void openSignalMiniGame()
+- void refreshCrewCount()
+- void updateMissionDisplay()
+- void updateMilestoneMessage()
+- void finishMission()
+- void showMissionResult()
+- void restartMission()
+- String roomTimerText(Room)
+- void pauseGameForHelp()
+- void resumeGameAfterHelp()
+}
+
+
+class ui.game.shipmap.ShipMapRoomLayout {
++ {static} double[][] getPositions()
+}
+
+class ui.game.component.SignalSequencePane {
+- {static} List<Signal> SIGNALS
+- SecurityControl securityControl
+- Runnable onCompleted
+- Runnable onClose
+- Random random
+- HBox targetRow
+- HBox choicesRow
+- Label feedback
+- Label timerLabel
+- List<Signal> targetSequence
+- List<Button> choiceButtons
+- Timeline countdown
+- VBox panel
+- boolean closing
+- long attemptStartedAt
+- int nextIndex
+- boolean finished
+- void playOpenAnimation()
+- void animateClose()
+- void newAttempt(boolean)
+- StackPane sequenceTile(int,Signal)
+- Button signalButton(Signal)
+- void chooseSignal(Signal,Button)
+- void updateCountdown()
+- void finishAsUnavailable()
+- void finishAsCooldown()
++ void dispose()
+- void stopTimer()
+- Label sectionLabel(String)
+- Button actionButton(String)
+}
+
+
+class ui.game.component.SignalSequencePane$Signal {
+- String name
+- String css
+- Color color
++ String css()
++ Color color()
++ String name()
+}
+
+
+class ui.menu.StartScreen {
+- StackPane root
+- Runnable onStoryComplete
+- SpaceBackground background
+- Pane meteorLayer
+- MeteorField meteorField
+- StoryScreen storyScreen
+- VBox startContent
+- Button startButton
+- boolean starting
+- void createScreen()
+- void createStartContent()
+- void styleStartButton()
+- void beginStory()
++ StackPane getRoot()
++ void stop()
+}
+
+
+class ui.game.shipmap.ShipMapGeometry {
+- {static} double CORRIDOR_WIDTH
+- {static} Color CORRIDOR_FILL
+- {static} Color CORRIDOR_STROKE
++ {static} void drawOn(Pane)
+- {static} void drawHull(Pane)
+- {static} void drawCorridors(Pane)
+- {static} void addCorridor(Pane,double[][])
+- {static} void drawHub(Pane)
+}
+
+
+class ui.menu.StoryScreen {
+- String[] story
+- Label storyText
+- Label readyText
+- Label continueText
+- int currentIndex
+- boolean transitioning
+- boolean showingReady
+- Runnable onFinished
+- FadeTransition promptAnimation
+- FadeTransition readyPulse
++ void start()
+- void showSentence()
+- void advance()
+- void showReadyPrompt()
+- void finishStory()
++ void setOnFinished(Runnable)
+}
+
+
+
+
+javafx.scene.layout.StackPane <|-- ui.game.component.SecurityTerminal
+javafx.scene.layout.StackPane <|-- ui.game.shipmap.RoomCardView
+javafx.scene.layout.StackPane <|-- ui.game.component.HowToPlayDialog
+javafx.scene.layout.StackPane <|-- ui.game.shipmap.ShipMapView
+javafx.scene.layout.StackPane <|-- ui.game.component.MissionResultScreen
+javafx.scene.layout.Pane <|-- ui.component.SpaceBackground
+javafx.scene.layout.StackPane <|-- ui.game.BlueprintScreen
+javafx.scene.layout.StackPane <|-- ui.game.component.SignalSequencePane
+ui.game.component.SignalSequencePane +.. ui.game.component.SignalSequencePane$Signal
+javafx.scene.layout.StackPane <|-- ui.menu.StoryScreen
+@enduml

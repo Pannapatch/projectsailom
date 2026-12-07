@@ -179,12 +179,10 @@ public final class AudioManager {
         return sfxVolume;
     }
 
-    public void playButtonClick() {
-        playSound(BUTTON_CLICK, 3.0);
-    }
+    public void playButtonClick() { playSound(BUTTON_CLICK, 3.0); }
 
     public void playRoomBreach() {
-        playSound(ROOM_BREACH, 3.5);
+        playSound(ROOM_BREACH, 3.0);
     }
 
     public void playPasswordFailed() {

@@ -1,4 +1,4 @@
-package ui.game.component;
+package manager;
 
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;

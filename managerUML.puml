@@ -1,0 +1,117 @@
+@startuml
+class manager.GameSpeedController {
+- double speed
+- Button speedButton
+- void toggleSpeed()
+- void updateButton()
++ double getSpeed()
++ Button getButton()
++ void reset()
+}
+
+
+class manager.GameManager {
+- List<Room> rooms
+- RoomPasswordManager roomPasswordManager
+- {static} List<PasswordRule> createAvailableRules()
++ void update(double)
++ double getPasswordSuccessBonus(Room)
++ boolean submitPassword(Room,String)
++ List<PasswordRule> getActiveRules(Room)
++ boolean isPasswordValid(Room,String)
++ void startNewLockCycle(Room)
++ boolean hasActiveLockCycle(Room)
++ int getSurvivingCrewCount()
++ int getTotalCrewCount()
++ int getLostCrewCount()
++ List<Room> getRooms()
++ SurvivalGrade getSurvivalGrade()
++ String getEvaluationMessage()
++ void resetGame()
+}
+
+
+class manager.RoomRuleConfig {
+- int easyCount
+- int mediumCount
+- int hardCount
++ int getEasyCount()
++ int getMediumCount()
++ int getHardCount()
++ int getCount(RuleDifficulty)
++ {static} RoomRuleConfig getConfig(Room)
+}
+
+
+class manager.AudioManager {
+- {static} AudioManager INSTANCE
+- {static} String MENU_MUSIC
+- {static} String TACTICAL_MUSIC
+- {static} String BUTTON_CLICK
+- {static} String ROOM_BREACH
+- {static} String PASSWORD_FAILED
+- {static} String PASSWORD_SUCCESS
+- {static} String MISSION_COMPLETE
+- Map<String,AudioClip> soundCache
+- MediaPlayer currentPlayer
+- MediaPlayer outgoingPlayer
+- Timeline musicTransition
+- String currentMusicPath
+- double musicVolume
+- double sfxVolume
++ {static} AudioManager getInstance()
++ void playMainMenuMusic()
++ void playTacticalMapMusic()
++ void playMusic(String,double)
++ void fadeOutMusic(double)
++ void stopMusic()
++ void setMusicVolume(double)
++ double getMusicVolume()
++ void setSfxVolume(double)
++ double getSfxVolume()
++ void playButtonClick()
++ void playRoomBreach()
++ void playPasswordFailed()
++ void playPasswordSuccess()
++ void playMissionComplete()
+- void playSound(String,double)
+- void stopTransition()
+- void stopAndDispose(MediaPlayer)
+- double clamp(double)
++ void dispose()
+}
+
+
+class manager.RoomPasswordManager {
+- Map<RuleDifficulty,List<PasswordRule>> rulePools
+- Map<Room,PasswordValidator> activeValidators
+- Random random
++ PasswordValidator startNewLockCycle(Room)
++ PasswordValidator getValidator(Room)
++ List<PasswordRule> getActiveRules(Room)
++ boolean isPasswordValid(Room,String)
++ boolean hasActiveLockCycle(Room)
+}
+
+
+class manager.EffectAudioPlayer {
+- {static} ExecutorService AUDIO_THREADS
++ {static} void play(String,double)
+- {static} void playInternal(String,double)
+- {static} void amplify(byte[],int,double)
+}
+
+
+class manager.RoomPasswordInfo {
+- GameManager gameManager
+- Room room
+- String roomName
++ String getRoomName()
++ List<PasswordRule> getRules()
++ List<PasswordRule> getRulesByDifficulty(RuleDifficulty)
++ int getRuleCount()
++ int getRuleCount(RuleDifficulty)
+}
+
+
+@enduml

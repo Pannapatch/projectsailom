@@ -1,0 +1,176 @@
+@startuml
+class validation.CountryRule {
+- Continent continent
+- Random random
+- boolean randomizePerRoom
+- {static} Continent randomContinent(Random)
+- {static} boolean hasCountries(Continent)
++ PasswordRule forRoom(Room)
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+interface validation.PasswordRule {
+~ boolean isValid(String)
+~ String getDescription()
+~ RuleDifficulty getDifficulty()
+~ PasswordRule forRoom(Room)
+}
+
+class validation.OddMonthRule {
+- {static} String[] ODD_MONTHS
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class validation.DigitRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.ElementSymbolRule {
+- {static} Set<String> ELEMENT_SYMBOLS
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class validation.LowercaseRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.SpecialCharacterRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.PasswordValidator {
+- List<PasswordRule> rules
++ void addRule(PasswordRule)
++ boolean isValid(String)
++ List<PasswordRule> getFailedRules(String)
++ List<PasswordRule> getRules()
+}
+
+
+enum validation.RuleDifficulty {
++  EASY
++  MEDIUM
++  HARD
+}
+
+class validation.LeapYearRule {
++ boolean isValid(String)
+- boolean isLeapYear(int)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.CrewCountRule {
+- int crewCount
++ PasswordRule forRoom(Room)
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+enum validation.Continent {
++  ASIA
++  EUROPE
++  AFRICA
++  NORTH_AMERICA
++  SOUTH_AMERICA
++  OCEANIA
++  ANTARCTICA
+- String displayName
++ String getDisplayName()
++ String toString()
+}
+
+
+class validation.DigitSumRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.RemainingRoomTimeRule {
+- Room room
++ PasswordRule forRoom(Room)
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class validation.EvenMonthRule {
+- {static} String[] EVEN_MONTHS
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class validation.MinimumLengthRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.RomanNumeralRule {
+- {static} Pattern ROMAN_PATTERN
+- {static} int TARGET_PRODUCT
++ boolean isValid(String)
+- int convertRomanToInteger(String)
+- int getRomanValue(char)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class validation.EvenOddDigitRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.UppercaseRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.CountryData {
+- {static} Map<Continent,List<String>> COUNTRIES
++ {static} List<String> getCountries(Continent)
+}
+
+
+
+
+validation.PasswordRule <|.. validation.CountryRule
+validation.PasswordRule <|.. validation.OddMonthRule
+validation.PasswordRule <|.. validation.DigitRule
+validation.PasswordRule <|.. validation.ElementSymbolRule
+validation.PasswordRule <|.. validation.LowercaseRule
+validation.PasswordRule <|.. validation.SpecialCharacterRule
+validation.PasswordRule <|.. validation.LeapYearRule
+validation.PasswordRule <|.. validation.CrewCountRule
+validation.PasswordRule <|.. validation.DigitSumRule
+validation.PasswordRule <|.. validation.RemainingRoomTimeRule
+validation.PasswordRule <|.. validation.EvenMonthRule
+validation.PasswordRule <|.. validation.MinimumLengthRule
+validation.PasswordRule <|.. validation.RomanNumeralRule
+validation.PasswordRule <|.. validation.EvenOddDigitRule
+validation.PasswordRule <|.. validation.UppercaseRule
+@enduml

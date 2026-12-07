@@ -1,0 +1,100 @@
+@startuml
+class model.VeteranQuarters {
+- boolean assistanceUsed
+# void resetAdditionalState()
++ void requestAssistance()
++ boolean isAssistanceUsed()
++ void setAssistanceUsed(boolean)
+}
+
+
+enum model.SurvivalGrade {
++  S
++  A
++  B
++  C
++  F
+}
+
+class model.LargeQuarters {
+}
+class model.StorageRoom {
+}
+class model.SmallQuarters {
+}
+class model.GameConfig {
++ {static} int CREW_QUARTERS_CREW
++ {static} int VETERAN_QUARTERS_CREW
++ {static} int SECURITY_CONTROL_CREW
++ {static} int LARGE_QUARTERS_CREW
++ {static} int SMALL_QUARTERS_CREW
++ {static} int STORAGE_ROOM_CREW
++ {static} double CREW_QUARTERS_PROTECTION
++ {static} double VETERAN_QUARTERS_PROTECTION
++ {static} double SECURITY_CONTROL_PROTECTION
++ {static} double LARGE_QUARTERS_PROTECTION
++ {static} double SMALL_QUARTERS_PROTECTION
++ {static} double STORAGE_ROOM_PROTECTION
++ {static} double VETERAN_ASSISTANCE_BONUS
++ {static} double SECURITY_MINIGAME_BONUS
++ {static} double SECURITY_MINIGAME_COOLDOWN
++ {static} double CRITICAL_DURATION
++ {static} int PASSWORD_MINIMUM_LENGTH
+}
+
+class model.SecurityControl {
+- double miniGameCooldownRemaining
++ boolean completeMiniGame()
++ void update(double)
+# void resetAdditionalState()
++ boolean isMiniGameAvailable()
++ boolean isMiniGameOnCooldown()
++ double getMiniGameCooldownRemaining()
++ boolean isMiniGameCompleted()
+}
+
+
+enum model.RoomStatus {
++  SECURE
++  CRITICAL
++  BREACHED
+}
+
+class model.CrewQuarters {
+}
+abstract class model.Room {
+- String name
+- int crewCount
+- double protectionTime
+- double initialProtectionTime
+- double criticalTime
+- RoomStatus status
+- {static} double CRITICAL_DURATION
++ void applyProtection(double)
++ void update(double)
++ String getName()
++ int getCrewCount()
++ double getProtectionTime()
++ double getInitialProtectionTime()
++ double getCriticalTime()
++ RoomStatus getStatus()
++ void setName(String)
++ void setCrewCount(int)
++ void setProtectionTime(double)
++ void setInitialProtectionTime(double)
++ void setCriticalTime(double)
++ void setStatus(RoomStatus)
++ void reset()
+# void resetAdditionalState()
+}
+
+
+
+
+model.Room <|-- model.VeteranQuarters
+model.Room <|-- model.LargeQuarters
+model.Room <|-- model.StorageRoom
+model.Room <|-- model.SmallQuarters
+model.Room <|-- model.SecurityControl
+model.Room <|-- model.CrewQuarters
+@enduml

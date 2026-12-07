@@ -1,0 +1,706 @@
+@startuml
+class ui.game.component.SecurityTerminal {
+- GameManager gameManager
+- Runnable onClose
+- Runnable onVeteranAssistance
+- Runnable onMiniGame
+- Runnable onRoomUpdated
+- Label terminalStatus
+- Label terminalTimer
+- Label passwordBonusLabel
+- Label terminalMessage
+- Label validationSummary
+- VBox rulesBox
+- TextField passwordField
+- List<PasswordRule> displayedRules
+- List<Label> ruleStatusLabels
+- Button submitButton
+- Button veteranAssistButton
+- Button miniGameButton
+- DropShadow terminalGlow
+- Timeline terminalGlowAnimation
+- Room selectedRoom
+- boolean submissionLocked
+- void createTerminal()
+- Button terminalButton(String)
++ void open(Room)
++ void clearSelection()
++ Room getSelectedRoom()
++ void setMessage(String)
++ void refresh()
+- void rebuildRules()
+- void refreshRuleIndicators()
+- void submitPassword()
+- String formatBonusTime(double)
+- String roomTimerText(Room)
++ void startTerminalGlow()
++ void stopTerminalGlow()
+}
+
+
+interface validation.PasswordRule {
+~ boolean isValid(String)
+~ String getDescription()
+~ RuleDifficulty getDifficulty()
+~ PasswordRule forRoom(Room)
+}
+
+class validation.LowercaseRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class ui.game.shipmap.ShipMapView {
++ {static} double MAP_WIDTH
++ {static} double MAP_HEIGHT
+- GameManager gameManager
+- Supplier<Boolean> interactionBlocked
+- Pane drawing
+- List<RoomCardView> roomCards
+- Group scaledMap
+- Scale mapScale
+- void configureDrawing()
+- void scaleMap()
+- void addRoomCards(Function<Room,String>,Consumer<Room>)
++ void updateRooms()
++ RoomCardView getRoomCard(Room)
+}
+
+
+class model.StorageRoom {
+}
+class ui.component.SpaceBackground {
+- Random random
+- List<Animation> animations
+- boolean blueprintStyle
+- ImageView background
+- ColorAdjust backgroundLight
+- void createBackgroundImage(String)
+- void createNebula()
+- Circle createNebulaCircle(double,Color)
+- void animateNebula(Circle,double,double)
+- void createStars()
+- void createVignette()
+- void startBackgroundAnimations()
++ void stopAnimations()
+}
+
+
+class manager.RoomPasswordInfo {
+- GameManager gameManager
+- Room room
+- String roomName
++ String getRoomName()
++ List<PasswordRule> getRules()
++ List<PasswordRule> getRulesByDifficulty(RuleDifficulty)
++ int getRuleCount()
++ int getRuleCount(RuleDifficulty)
+}
+
+
+class main.Main {
+- StartScreen startScreen
+- BlueprintScreen blueprintScreen
+- StackPane transitionRoot
++ void start(Stage)
+- void transitionToBlueprint()
++ void stop()
++ {static} void main(String[])
+}
+
+
+enum validation.RuleDifficulty {
++  EASY
++  MEDIUM
++  HARD
+}
+
+class ui.game.BlueprintScreen {
+- {static} double MISSION_DURATION_SECONDS
+- GameManager gameManager
+- GameSpeedController speedController
+- Label crewLabel
+- Label missionTimerLabel
+- Label missionMessageLabel
+- ProgressBar missionProgress
+- StackPane terminalLayer
+- StackPane miniGameLayer
+- MissionResultScreen missionResultScreen
+- SecurityTerminal securityTerminal
+- HowToPlayDialog howToPlayDialog
+- SpaceBackground spaceBackground
+- Pane meteorLayer
+- MeteorField meteorField
+- boolean gameTimerActive
+- boolean shouldResumeAfterHelp
+- ShipMapView shipMap
+- SignalSequencePane activeMiniGame
+- Point2D terminalOrigin
+- long previousFrame
+- double missionRemaining
+- boolean terminalOpen
+- boolean missionFinished
+- boolean announcedSixMinutes
+- boolean announcedThreeMinutes
+- boolean announcedOneMinute
+- AnimationTimer gameTimer
++ void start()
++ void stop()
+- Node createMainLayout()
+- void configureOverlayLayers()
+- void openTerminal(Room)
+- void closeTerminal()
+- void refreshTerminal()
+- void handleTerminalRoomUpdated()
+- void requestVeteranAssistance()
+- void openSignalMiniGame()
+- void refreshCrewCount()
+- void updateMissionDisplay()
+- void updateMilestoneMessage()
+- void finishMission()
+- void showMissionResult()
+- void restartMission()
+- String roomTimerText(Room)
+- void pauseGameForHelp()
+- void resumeGameAfterHelp()
+}
+
+
+class manager.RoomRuleConfig {
+- int easyCount
+- int mediumCount
+- int hardCount
++ int getEasyCount()
++ int getMediumCount()
++ int getHardCount()
++ int getCount(RuleDifficulty)
++ {static} RoomRuleConfig getConfig(Room)
+}
+
+
+class ui.game.component.SignalSequencePane {
+- {static} List<Signal> SIGNALS
+- SecurityControl securityControl
+- Runnable onCompleted
+- Runnable onClose
+- Random random
+- HBox targetRow
+- HBox choicesRow
+- Label feedback
+- Label timerLabel
+- List<Signal> targetSequence
+- List<Button> choiceButtons
+- Timeline countdown
+- VBox panel
+- boolean closing
+- long attemptStartedAt
+- int nextIndex
+- boolean finished
+- void playOpenAnimation()
+- void animateClose()
+- void newAttempt(boolean)
+- StackPane sequenceTile(int,Signal)
+- Button signalButton(Signal)
+- void chooseSignal(Signal,Button)
+- void updateCountdown()
+- void finishAsUnavailable()
+- void finishAsCooldown()
++ void dispose()
+- void stopTimer()
+- Label sectionLabel(String)
+- Button actionButton(String)
+}
+
+
+class ui.game.component.SignalSequencePane$Signal {
+- String name
+- String css
+- Color color
++ String css()
++ Color color()
++ String name()
+}
+
+
+class ui.game.shipmap.ShipMapGeometry {
+- {static} double CORRIDOR_WIDTH
+- {static} Color CORRIDOR_FILL
+- {static} Color CORRIDOR_STROKE
++ {static} void drawOn(Pane)
+- {static} void drawHull(Pane)
+- {static} void drawCorridors(Pane)
+- {static} void addCorridor(Pane,double[][])
+- {static} void drawHub(Pane)
+}
+
+
+class ui.menu.StoryScreen {
+- String[] story
+- Label storyText
+- Label readyText
+- Label continueText
+- int currentIndex
+- boolean transitioning
+- boolean showingReady
+- Runnable onFinished
+- FadeTransition promptAnimation
+- FadeTransition readyPulse
++ void start()
+- void showSentence()
+- void advance()
+- void showReadyPrompt()
+- void finishStory()
++ void setOnFinished(Runnable)
+}
+
+
+abstract class model.Room {
+- String name
+- int crewCount
+- double protectionTime
+- double initialProtectionTime
+- double criticalTime
+- RoomStatus status
+- {static} double CRITICAL_DURATION
++ void applyProtection(double)
++ void update(double)
++ String getName()
++ int getCrewCount()
++ double getProtectionTime()
++ double getInitialProtectionTime()
++ double getCriticalTime()
++ RoomStatus getStatus()
++ void setName(String)
++ void setCrewCount(int)
++ void setProtectionTime(double)
++ void setInitialProtectionTime(double)
++ void setCriticalTime(double)
++ void setStatus(RoomStatus)
++ void reset()
+# void resetAdditionalState()
+}
+
+
+class validation.CountryData {
+- {static} Map<Continent,List<String>> COUNTRIES
++ {static} List<String> getCountries(Continent)
+}
+
+
+class validation.CountryRule {
+- Continent continent
+- Random random
+- boolean randomizePerRoom
+- {static} Continent randomContinent(Random)
+- {static} boolean hasCountries(Continent)
++ PasswordRule forRoom(Room)
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class ui.game.shipmap.RoomCardView {
+- Room room
+- Rectangle outline
+- Label timerLabel
+- Label statusLabel
+- double mapX
+- double mapY
+- double cardWidth
+- double cardHeight
+- Function<Room,String> timerFormatter
+- DropShadow hoverGlow
+- Timeline glowTransition
+- boolean hovering
+- RoomStatus lastGlowStatus
+- RoomStatus previousStatus
++ Room getRoom()
++ double getMapX()
++ double getMapY()
++ double getCardWidth()
++ double getCardHeight()
+- void animateGlow(boolean)
+- Color getStatusGlowColor()
+- void updateBackgroundColor()
++ void updateAppearance()
+}
+
+
+class ui.game.component.HowToPlayDialog {
+- StackPane overlay
+- Runnable onOpen
+- Runnable onClose
+- VBox createDialog()
+- VBox createSection(String,String,String)
++ void open()
++ void close()
++ boolean isOpen()
+}
+
+
+class validation.ElementSymbolRule {
+- {static} Set<String> ELEMENT_SYMBOLS
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class ui.component.MeteorField {
+- Pane layer
+- Random random
+- double minimumDelay
+- double delayVariation
+- List<Animation> activeAnimations
+- boolean running
+- PauseTransition nextMeteor
++ void start()
++ void stop()
+- void scheduleNextMeteor()
+- void createMeteor()
+}
+
+
+class validation.PasswordValidator {
+- List<PasswordRule> rules
++ void addRule(PasswordRule)
++ boolean isValid(String)
++ List<PasswordRule> getFailedRules(String)
++ List<PasswordRule> getRules()
+}
+
+
+enum model.SurvivalGrade {
++  S
++  A
++  B
++  C
++  F
+}
+
+class ui.game.shipmap.ShipMapRoomLayout {
++ {static} double[][] getPositions()
+}
+
+class ui.menu.StartScreen {
+- StackPane root
+- Runnable onStoryComplete
+- SpaceBackground background
+- Pane meteorLayer
+- MeteorField meteorField
+- StoryScreen storyScreen
+- VBox startContent
+- Button startButton
+- boolean starting
+- void createScreen()
+- void createStartContent()
+- void styleStartButton()
+- void beginStory()
++ StackPane getRoot()
++ void stop()
+}
+
+
+class model.SmallQuarters {
+}
+enum model.RoomStatus {
++  SECURE
++  CRITICAL
++  BREACHED
+}
+
+class validation.RomanNumeralRule {
+- {static} Pattern ROMAN_PATTERN
+- {static} int TARGET_PRODUCT
++ boolean isValid(String)
+- int convertRomanToInteger(String)
+- int getRomanValue(char)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class validation.DigitRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class model.LargeQuarters {
+}
+class main.Launcher {
++ {static} void main(String[])
+}
+
+class manager.AudioManager {
+- {static} AudioManager INSTANCE
+- {static} String MENU_MUSIC
+- {static} String TACTICAL_MUSIC
+- {static} String BUTTON_CLICK
+- {static} String ROOM_BREACH
+- {static} String PASSWORD_FAILED
+- {static} String PASSWORD_SUCCESS
+- {static} String MISSION_COMPLETE
+- Map<String,AudioClip> soundCache
+- MediaPlayer currentPlayer
+- MediaPlayer outgoingPlayer
+- Timeline musicTransition
+- String currentMusicPath
+- double musicVolume
+- double sfxVolume
++ {static} AudioManager getInstance()
++ void playMainMenuMusic()
++ void playTacticalMapMusic()
++ void playMusic(String,double)
++ void fadeOutMusic(double)
++ void stopMusic()
++ void setMusicVolume(double)
++ double getMusicVolume()
++ void setSfxVolume(double)
++ double getSfxVolume()
++ void playButtonClick()
++ void playRoomBreach()
++ void playPasswordFailed()
++ void playPasswordSuccess()
++ void playMissionComplete()
+- void playSound(String,double)
+- void stopTransition()
+- void stopAndDispose(MediaPlayer)
+- double clamp(double)
++ void dispose()
+}
+
+
+class model.CrewQuarters {
+}
+class model.VeteranQuarters {
+- boolean assistanceUsed
+# void resetAdditionalState()
++ void requestAssistance()
++ boolean isAssistanceUsed()
++ void setAssistanceUsed(boolean)
+}
+
+
+class validation.DigitSumRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.RemainingRoomTimeRule {
+- Room room
++ PasswordRule forRoom(Room)
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class model.SecurityControl {
+- double miniGameCooldownRemaining
++ boolean completeMiniGame()
++ void update(double)
+# void resetAdditionalState()
++ boolean isMiniGameAvailable()
++ boolean isMiniGameOnCooldown()
++ double getMiniGameCooldownRemaining()
++ boolean isMiniGameCompleted()
+}
+
+
+class manager.GameManager {
+- List<Room> rooms
+- RoomPasswordManager roomPasswordManager
+- {static} List<PasswordRule> createAvailableRules()
++ void update(double)
++ double getPasswordSuccessBonus(Room)
++ boolean submitPassword(Room,String)
++ List<PasswordRule> getActiveRules(Room)
++ boolean isPasswordValid(Room,String)
++ void startNewLockCycle(Room)
++ boolean hasActiveLockCycle(Room)
++ int getSurvivingCrewCount()
++ int getTotalCrewCount()
++ int getLostCrewCount()
++ List<Room> getRooms()
++ SurvivalGrade getSurvivalGrade()
++ String getEvaluationMessage()
++ void resetGame()
+}
+
+
+class validation.OddMonthRule {
+- {static} String[] ODD_MONTHS
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class ui.game.component.MissionResultScreen {
+- GameManager gameManager
+- Runnable onRestart
+- VBox card
+- ParallelTransition activeTransition
+- boolean transitioning
+- void configureCard()
++ void show()
+- VBox createStatBlock(String,Label)
+- Label createLabel(String,double,Color,boolean)
+- Region createDivider()
+- void playRestartTransition()
++ void hide()
+}
+
+
+class manager.RoomPasswordManager {
+- Map<RuleDifficulty,List<PasswordRule>> rulePools
+- Map<Room,PasswordValidator> activeValidators
+- Random random
++ PasswordValidator startNewLockCycle(Room)
++ PasswordValidator getValidator(Room)
++ List<PasswordRule> getActiveRules(Room)
++ boolean isPasswordValid(Room,String)
++ boolean hasActiveLockCycle(Room)
+}
+
+
+class validation.SpecialCharacterRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class manager.EffectAudioPlayer {
+- {static} ExecutorService AUDIO_THREADS
++ {static} void play(String,double)
+- {static} void playInternal(String,double)
+- {static} void amplify(byte[],int,double)
+}
+
+
+class manager.GameSpeedController {
+- double speed
+- Button speedButton
+- void toggleSpeed()
+- void updateButton()
++ double getSpeed()
++ Button getButton()
++ void reset()
+}
+
+
+class validation.LeapYearRule {
++ boolean isValid(String)
+- boolean isLeapYear(int)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.CrewCountRule {
+- int crewCount
++ PasswordRule forRoom(Room)
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+enum validation.Continent {
++  ASIA
++  EUROPE
++  AFRICA
++  NORTH_AMERICA
++  SOUTH_AMERICA
++  OCEANIA
++  ANTARCTICA
+- String displayName
++ String getDisplayName()
++ String toString()
+}
+
+
+class validation.EvenMonthRule {
+- {static} String[] EVEN_MONTHS
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+class model.GameConfig {
++ {static} int CREW_QUARTERS_CREW
++ {static} int VETERAN_QUARTERS_CREW
++ {static} int SECURITY_CONTROL_CREW
++ {static} int LARGE_QUARTERS_CREW
++ {static} int SMALL_QUARTERS_CREW
++ {static} int STORAGE_ROOM_CREW
++ {static} double CREW_QUARTERS_PROTECTION
++ {static} double VETERAN_QUARTERS_PROTECTION
++ {static} double SECURITY_CONTROL_PROTECTION
++ {static} double LARGE_QUARTERS_PROTECTION
++ {static} double SMALL_QUARTERS_PROTECTION
++ {static} double STORAGE_ROOM_PROTECTION
++ {static} double VETERAN_ASSISTANCE_BONUS
++ {static} double SECURITY_MINIGAME_BONUS
++ {static} double SECURITY_MINIGAME_COOLDOWN
++ {static} double CRITICAL_DURATION
++ {static} int PASSWORD_MINIMUM_LENGTH
+}
+
+class validation.MinimumLengthRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.EvenOddDigitRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+class validation.UppercaseRule {
++ boolean isValid(String)
++ String getDescription()
++ RuleDifficulty getDifficulty()
+}
+
+
+
+javafx.scene.layout.StackPane <|-- ui.game.component.SecurityTerminal
+validation.PasswordRule <|.. validation.LowercaseRule
+javafx.scene.layout.StackPane <|-- ui.game.shipmap.ShipMapView
+model.Room <|-- model.StorageRoom
+javafx.scene.layout.Pane <|-- ui.component.SpaceBackground
+javafx.application.Application <|-- main.Main
+javafx.scene.layout.StackPane <|-- ui.game.BlueprintScreen
+javafx.scene.layout.StackPane <|-- ui.game.component.SignalSequencePane
+ui.game.component.SignalSequencePane +.. ui.game.component.SignalSequencePane$Signal
+javafx.scene.layout.StackPane <|-- ui.menu.StoryScreen
+validation.PasswordRule <|.. validation.CountryRule
+javafx.scene.layout.StackPane <|-- ui.game.shipmap.RoomCardView
+javafx.scene.layout.StackPane <|-- ui.game.component.HowToPlayDialog
+validation.PasswordRule <|.. validation.ElementSymbolRule
+model.Room <|-- model.SmallQuarters
+validation.PasswordRule <|.. validation.RomanNumeralRule
+validation.PasswordRule <|.. validation.DigitRule
+model.Room <|-- model.LargeQuarters
+model.Room <|-- model.CrewQuarters
+model.Room <|-- model.VeteranQuarters
+validation.PasswordRule <|.. validation.DigitSumRule
+validation.PasswordRule <|.. validation.RemainingRoomTimeRule
+model.Room <|-- model.SecurityControl
+validation.PasswordRule <|.. validation.OddMonthRule
+javafx.scene.layout.StackPane <|-- ui.game.component.MissionResultScreen
+validation.PasswordRule <|.. validation.SpecialCharacterRule
+validation.PasswordRule <|.. validation.LeapYearRule
+validation.PasswordRule <|.. validation.CrewCountRule
+validation.PasswordRule <|.. validation.EvenMonthRule
+validation.PasswordRule <|.. validation.MinimumLengthRule
+validation.PasswordRule <|.. validation.EvenOddDigitRule
+validation.PasswordRule <|.. validation.UppercaseRule
+@enduml

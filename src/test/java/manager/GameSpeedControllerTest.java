@@ -1,4 +1,4 @@
-package ui.game.component;
+package manager;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -8,6 +8,7 @@ import javafx.scene.control.Button;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import ui.game.component.FxTestSupport;
 
 class GameSpeedControllerTest {
 

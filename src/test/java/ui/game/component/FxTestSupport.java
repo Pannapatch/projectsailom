@@ -6,17 +6,15 @@ import java.util.concurrent.FutureTask;
 
 import javafx.application.Platform;
 
-class FxTestSupport {
+public class FxTestSupport {
 
     private static boolean started = false;
 
     private FxTestSupport() {
     }
 
-    static synchronized void startToolkit() throws InterruptedException {
-        if (started) {
-            return;
-        }
+    public static synchronized void startToolkit() throws InterruptedException {
+        if (started) return;
 
         CountDownLatch latch = new CountDownLatch(1);
 
@@ -30,7 +28,7 @@ class FxTestSupport {
         started = true;
     }
 
-    static void runAndWait(Runnable action)
+    public static void runAndWait(Runnable action)
             throws InterruptedException, ExecutionException {
 
         if (Platform.isFxApplicationThread()) {

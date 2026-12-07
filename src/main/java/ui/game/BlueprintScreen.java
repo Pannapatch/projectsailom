@@ -22,13 +22,13 @@ import javafx.util.Duration;
 
 import manager.AudioManager;
 import manager.GameManager;
+import manager.GameSpeedController;
 import model.Room;
 import model.RoomStatus;
 import model.SecurityControl;
 import model.VeteranQuarters;
 import ui.component.MeteorField;
 import ui.component.SpaceBackground;
-import ui.game.component.GameSpeedController;
 import ui.game.component.HowToPlayDialog;
 import ui.game.component.SecurityTerminal;
 import ui.game.component.SignalSequencePane;

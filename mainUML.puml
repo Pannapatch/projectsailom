@@ -1,0 +1,20 @@
+@startuml
+class main.Main {
+- StartScreen startScreen
+- BlueprintScreen blueprintScreen
+- StackPane transitionRoot
++ void start(Stage)
+- void transitionToBlueprint()
++ void stop()
++ {static} void main(String[])
+}
+
+
+class main.Launcher {
++ {static} void main(String[])
+}
+
+
+
+javafx.application.Application <|-- main.Main
+@enduml
