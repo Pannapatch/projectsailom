@@ -1,0 +1,10 @@
+.gradle/
+.idea/
+.DS_Store
+.classpath
+.project
+.settings/
+build/*
+!build/libs/
+build/libs/*
+!build/libs/progmethProjectSaiLom-1.0.jar
