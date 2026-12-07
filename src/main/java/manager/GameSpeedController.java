@@ -27,7 +27,7 @@ public class GameSpeedController {
 
     private void updateButton() {
         speedButton.setText("SPEED: " + (int) speed + "x");
-        if (speed == 3.0) {speedButton.setStyle(
+        if (speed == 10.0) {speedButton.setStyle(
                     "-fx-background-color: rgba(145,85,35,0.95);" +
                             "-fx-background-radius: 5;" +
                             "-fx-border-color: rgba(255,195,110,0.95);" +
