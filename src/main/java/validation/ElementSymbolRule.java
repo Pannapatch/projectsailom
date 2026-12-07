@@ -2,8 +2,12 @@ package validation;
 
 import java.util.Set;
 
+/**
+ * กฎรหัสผ่านระดับ HARD: รหัสผ่านต้องมีสัญลักษณ์ธาตุเคมีแบบ 2 ตัวอักษร (ตัวพิมพ์ใหญ่ตามด้วยตัวพิมพ์เล็ก เช่น Fe)
+ */
 public class ElementSymbolRule implements PasswordRule {
 
+    /** สัญลักษณ์ธาตุเคมีแบบ 2 ตัวอักษรที่ยอมรับ */
     private static final Set<String> ELEMENT_SYMBOLS = Set.of(
             "He", "Li", "Be", "Ne", "Na", "Mg", "Al", "Si",
             "Cl", "Ar", "Ca", "Sc", "Ti", "Cr", "Mn", "Fe",
@@ -20,6 +24,12 @@ public class ElementSymbolRule implements PasswordRule {
             "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts", "Og"
     );
 
+    /**
+     * ตรวจว่ารหัสผ่านต้องมีสัญลักษณ์ธาตุเคมีแบบ 2 ตัวอักษร (ตัวพิมพ์ใหญ่ตามด้วยตัวพิมพ์เล็ก เช่น Fe)
+     *
+     * @param password รหัสผ่านที่ต้องการตรวจ
+     * @return {@code true} ถ้าผ่านกฎ หรือ {@code false} ถ้าไม่ผ่านหรือเป็น {@code null}
+     */
     @Override
     public boolean isValid(String password) {
         if (password == null || password.length() < 2) {
@@ -37,11 +47,21 @@ public class ElementSymbolRule implements PasswordRule {
         return false;
     }
 
+    /**
+     * คืนคำอธิบายกฎเป็นภาษาอังกฤษสำหรับแสดงใน Security Terminal
+     *
+     * @return คำอธิบายกฎเป็นภาษาอังกฤษสำหรับแสดงใน Security Terminal
+     */
     @Override
     public String getDescription() {
         return "Password must contain a valid two-letter chemical element symbol.";
     }
 
+    /**
+     * คืนค่า {@link RuleDifficulty#HARD}
+     *
+     * @return {@link RuleDifficulty#HARD}
+     */
     @Override
     public RuleDifficulty getDifficulty() {
         return RuleDifficulty.HARD;

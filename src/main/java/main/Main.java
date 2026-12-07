@@ -15,12 +15,26 @@ import manager.GameManager;
 import ui.game.BlueprintScreen;
 import ui.menu.StartScreen;
 
+/**
+ * คลาสแอปพลิเคชัน JavaFX หลักของเกม
+ * สร้างหน้าต่าง หน้าเริ่มเกม และหน้าศูนย์บัญชาการ ({@link BlueprintScreen})
+ * จัดการการเปลี่ยนฉากจากหน้าเริ่มไปหน้าเกม และคืนทรัพยากรเมื่อปิดโปรแกรม
+ */
 public class Main extends Application {
 
+    /** หน้าเริ่มเกมและเนื้อเรื่อง */
     private StartScreen startScreen;
+    /** หน้าศูนย์บัญชาการซึ่งเป็นที่เล่นเกมจริง */
     private BlueprintScreen blueprintScreen;
+    /** โหนดรากที่ซ้อนหน้าเริ่มและหน้าเกมไว้ เพื่อทำเอฟเฟกต์เปลี่ยนฉาก */
     private StackPane transitionRoot;
 
+    /**
+     * สร้าง {@link GameManager} หน้าจอทั้งหมด และ {@link Scene} ขนาด 1280x720
+     * ตั้งค่าให้ทุกปุ่มเล่นเสียงคลิก แสดงหน้าต่างแบบเต็มจอ และเริ่มเพลงเมนู
+     *
+     * @param stage หน้าต่างหลักที่ JavaFX ส่งมา
+     */
     @Override
     public void start(Stage stage) {
         GameManager gameManager = new GameManager();
@@ -53,6 +67,10 @@ public class Main extends Application {
         AudioManager.getInstance().playMainMenuMusic();
     }
 
+    /**
+     * เปลี่ยนจากหน้าเนื้อเรื่องไปหน้าศูนย์บัญชาการด้วยการเฟดและซูม
+     * เปลี่ยนเพลงเป็นเพลงแผนที่ และเริ่ม Game Loop เมื่อแอนิเมชันจบ
+     */
     private void transitionToBlueprint() {
         AudioManager.getInstance().playTacticalMapMusic();
         blueprintScreen.setVisible(true);
@@ -90,6 +108,7 @@ public class Main extends Application {
         transition.play();
     }
 
+    /** หยุดแอนิเมชันของทุกหน้าจอและคืนทรัพยากรเสียงเมื่อปิดโปรแกรม */
     @Override
     public void stop() {
         if (startScreen != null) {
@@ -103,6 +122,11 @@ public class Main extends Application {
         AudioManager.getInstance().dispose();
     }
 
+    /**
+     * จุดเริ่มต้นสำรองสำหรับรันคลาสนี้โดยตรง
+     *
+     * @param args อาร์กิวเมนต์จากบรรทัดคำสั่ง
+     */
     public static void main(String[] args) {
         launch(args);
     }

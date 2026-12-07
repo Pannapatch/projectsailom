@@ -20,23 +20,40 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/** สร้างอุกกาบาตพุ่งผ่านเลเยอร์ที่กำหนดเป็นระยะแบบสุ่ม เพื่อเป็นฉากประกอบ */
 public class MeteorField {
 
+    /** เลเยอร์ที่ใช้วาดอุกกาบาต */
     private final Pane layer;
     private final Random random = new Random();
 
+    /** ระยะห่างขั้นต่ำระหว่างอุกกาบาต (วินาที) */
     private final double minimumDelay;
+    /** ช่วงสุ่มที่บวกเพิ่มจากระยะห่างขั้นต่ำ (วินาที) */
     private final double delayVariation;
 
     private final List<Animation> activeAnimations = new ArrayList<>();
 
+    /** บอกว่ากำลังสร้างอุกกาบาตอยู่หรือไม่ */
     private boolean running;
     private PauseTransition nextMeteor;
 
+    /**
+     * สร้างด้วยระยะห่างมาตรฐาน 2.8 + สุ่ม 0 ถึง 2.7 วินาที
+     *
+     * @param layer เลเยอร์ที่ใช้วาด
+     */
     public MeteorField(Pane layer) {
         this(layer, 2.8, 2.7);
     }
 
+    /**
+     * สร้างอ็อบเจกต์ {@code MeteorField} ตามค่าที่กำหนด
+     *
+     * @param layer เลเยอร์ที่ใช้วาด
+     * @param minimumDelay ระยะห่างขั้นต่ำ (วินาที)
+     * @param delayVariation ช่วงสุ่มเพิ่มเติม (วินาที)
+     */
     public MeteorField(Pane layer, double minimumDelay, double delayVariation) {
         this.layer = layer;
         this.minimumDelay = minimumDelay;
@@ -44,12 +61,14 @@ public class MeteorField {
         this.layer.setMouseTransparent(true);
     }
 
+    /** เริ่มสร้างอุกกาบาต ไม่ทำอะไรถ้ากำลังทำงานอยู่ */
     public void start() {
         if (running) return;
         running = true;
         scheduleNextMeteor();
     }
 
+    /** หยุดสร้างอุกกาบาต หยุดแอนิเมชัน และล้างเลเยอร์ */
     public void stop() {
         running = false;
 
@@ -63,6 +82,7 @@ public class MeteorField {
         layer.getChildren().clear();
     }
 
+    /** ตั้งเวลาสร้างอุกกาบาตลูกถัดไป */
     private void scheduleNextMeteor() {
         if (!running) return;
 
@@ -78,6 +98,7 @@ public class MeteorField {
         nextMeteor.play();
     }
 
+    /** สร้างอุกกาบาตหนึ่งลูกพร้อมแอนิเมชันพุ่งผ่าน */
     private void createMeteor() {
         double width = layer.getWidth();
         double height = layer.getHeight();

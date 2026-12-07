@@ -1,10 +1,10 @@
 package validation;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.Test;
 
 import model.GameConfig;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class MinimumLengthRuleTest {
 

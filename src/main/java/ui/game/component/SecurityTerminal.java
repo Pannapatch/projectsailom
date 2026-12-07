@@ -31,8 +31,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * หน้าต่าง Security Terminal ของห้อง
+ * <p>แสดงสถานะห้อง เวลาคงเหลือ โบนัสรหัสผ่าน และกฎ PROTOCOL ของรอบปัจจุบัน
+ * ตรวจรหัสผ่านแบบเรียลไทม์ขณะพิมพ์ (PASS / NOT MET) และแสดงปุ่มความสามารถพิเศษ
+ * เฉพาะ Veteran Quarters และ Security Control</p>
+ */
 public class SecurityTerminal extends StackPane {
 
+    /** ตัวจัดการตรรกะเกมที่ใช้ตรวจและส่งรหัสผ่าน */
     private final GameManager gameManager;
 
     private final Runnable onClose;
@@ -47,9 +54,12 @@ public class SecurityTerminal extends StackPane {
     private final Label validationSummary = new Label();
 
     private final VBox rulesBox = new VBox(9);
+    /** ช่องพิมพ์รหัสผ่าน */
     private final TextField passwordField = new TextField();
 
+    /** กฎที่แสดงอยู่ในหน้าต่าง */
     private final List<PasswordRule> displayedRules = new ArrayList<>();
+    /** ป้ายสถานะ PASS / NOT MET ของแต่ละกฎ */
     private final List<Label> ruleStatusLabels = new ArrayList<>();
 
     private final Button submitButton = terminalButton("SUBMIT PASSWORD");
@@ -60,10 +70,22 @@ public class SecurityTerminal extends StackPane {
 
     private Timeline terminalGlowAnimation;
 
+    /** ห้องที่เปิด Terminal อยู่ */
     private Room selectedRoom;
 
+    /** ล็อกการส่งซ้ำหลังส่งสำเร็จ ระหว่างรอปิดหน้าต่าง */
     private boolean submissionLocked = false;
 
+    /**
+     * สร้างอ็อบเจกต์ {@code SecurityTerminal} ตามค่าที่กำหนด
+     *
+     * @param gameManager ตัวจัดการตรรกะเกม
+     * @param onClose เรียกเมื่อต้องปิด Terminal
+     * @param onVeteranAssistance เรียกเมื่อกดขอ Crew Assistance
+     * @param onMiniGame เรียกเมื่อกดเปิดมินิเกม
+     * @param onRoomUpdated เรียกเมื่อข้อมูลห้องเปลี่ยน
+     * @throws IllegalArgumentException ถ้า {@code gameManager} เป็น {@code null}
+     */
     public SecurityTerminal(GameManager gameManager, Runnable onClose, Runnable onVeteranAssistance, Runnable onMiniGame, Runnable onRoomUpdated) {
         if (gameManager == null) throw new IllegalArgumentException("GameManager cannot be null.");
         this.gameManager = gameManager;
@@ -76,6 +98,7 @@ public class SecurityTerminal extends StackPane {
         passwordField.textProperty().addListener((obs, oldText, newText) -> refreshRuleIndicators());
     }
 
+    /** สร้างส่วนประกอบและเลย์เอาต์ทั้งหมดของ Terminal */
     private void createTerminal() {
         setMaxSize(760, 590);
         setPrefSize(700, 560);
@@ -162,6 +185,12 @@ public class SecurityTerminal extends StackPane {
         StackPane.setAlignment(content, Pos.TOP_LEFT);
     }
 
+    /**
+     * คืนปุ่มที่ตกแต่งตามธีมของ Terminal
+     *
+     * @param text ข้อความบนปุ่ม
+     * @return ปุ่มที่ตกแต่งตามธีมของ Terminal
+     */
     private Button terminalButton(String text) {
         Button button = new Button(text);
         button.setTextFill(Color.WHITE);
@@ -189,6 +218,11 @@ public class SecurityTerminal extends StackPane {
         return button;
     }
 
+    /**
+     * เปิด Terminal สำหรับห้องที่เลือก ล้างช่องรหัสผ่าน และแสดงกฎของรอบปัจจุบัน
+     *
+     * @param room ห้องที่ต้องการ (ไม่ทำอะไรถ้าเป็น {@code null})
+     */
     public void open(Room room) {
         if (room == null) return;
         selectedRoom = room;
@@ -203,6 +237,7 @@ public class SecurityTerminal extends StackPane {
         startTerminalGlow();
     }
 
+    /** ล้างห้องที่เลือก กฎที่แสดง และช่องรหัสผ่าน */
     public void clearSelection() {
         stopTerminalGlow();
         selectedRoom = null;
@@ -215,10 +250,21 @@ public class SecurityTerminal extends StackPane {
         submitButton.setDisable(false);
     }
 
+    /**
+     * คืนห้องที่เปิด Terminal อยู่ หรือ {@code null}
+     *
+     * @return ห้องที่เปิด Terminal อยู่ หรือ {@code null}
+     */
     public Room getSelectedRoom() {return selectedRoom;}
 
+    /**
+     * กำหนดข้อความแจ้งผู้เล่น ({@code null} จะแสดงเป็นข้อความว่าง)
+     *
+     * @param message ข้อความแจ้งผู้เล่น ({@code null} จะแสดงเป็นข้อความว่าง)
+     */
     public void setMessage(String message) {terminalMessage.setText(message == null ? "" : message);}
 
+    /** อัปเดตสถานะ เวลา โบนัส และสถานะปุ่มทั้งหมดตามข้อมูลห้องล่าสุด */
     public void refresh() {
         if (selectedRoom == null) return;
 
@@ -262,6 +308,7 @@ public class SecurityTerminal extends StackPane {
         }
     }
 
+    /** สร้างรายการกฎ PROTOCOL ของรอบปัจจุบันใหม่ */
     private void rebuildRules() {
         rulesBox.getChildren().clear();
         displayedRules.clear();
@@ -290,6 +337,7 @@ public class SecurityTerminal extends StackPane {
         refreshRuleIndicators();
     }
 
+    /** ตรวจรหัสผ่านที่พิมพ์กับแต่ละกฎ แล้วแสดง PASS / NOT MET และข้อความสรุป */
     private void refreshRuleIndicators() {
         if (selectedRoom == null || ruleStatusLabels.size() != displayedRules.size()) return;
         String password = passwordField.getText() == null ? "" : passwordField.getText();
@@ -315,6 +363,10 @@ public class SecurityTerminal extends StackPane {
         }
     }
 
+    /**
+     * ส่งรหัสผ่านให้ {@link GameManager#submitPassword(Room, String)}
+     * ถ้าสำเร็จจะเล่นเสียง แสดงโบนัส และปิด Terminal หลัง 1.2 วินาที ถ้าไม่สำเร็จจะแสดง ACCESS DENIED
+     */
     private void submitPassword() {
         if (selectedRoom == null || submissionLocked) return;
         if (selectedRoom.getStatus() == RoomStatus.BREACHED) {
@@ -344,11 +396,23 @@ public class SecurityTerminal extends StackPane {
         }
     }
 
+    /**
+     * คืนเวลารูปแบบ {@code mm:ss}
+     *
+     * @param seconds เวลา (วินาที)
+     * @return เวลารูปแบบ {@code mm:ss}
+     */
     private String formatBonusTime(double seconds) {
         int totalSeconds = (int) Math.ceil(seconds);
         return String.format(Locale.ROOT, "%02d:%02d", totalSeconds / 60, totalSeconds % 60);
     }
 
+    /**
+     * คืนเวลาคงเหลือรูปแบบ {@code mm:ss} หรือ {@code LOST}
+     *
+     * @param room ห้องที่ต้องการ
+     * @return เวลาคงเหลือรูปแบบ {@code mm:ss} หรือ {@code LOST}
+     */
     private String roomTimerText(Room room) {
         if (room.getStatus() == RoomStatus.BREACHED) return "LOST";
         double time = room.getStatus() == RoomStatus.CRITICAL ? room.getCriticalTime() : room.getProtectionTime();
@@ -357,6 +421,7 @@ public class SecurityTerminal extends StackPane {
         return String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
     }
 
+    /** เริ่มแอนิเมชันเรืองแสงรอบ Terminal */
     public void startTerminalGlow() {
         stopTerminalGlow();
         terminalGlow.setColor(Color.rgb(225, 242, 255, 0.42));
@@ -380,6 +445,7 @@ public class SecurityTerminal extends StackPane {
         terminalGlowAnimation.play();
     }
 
+    /** หยุดแอนิเมชันเรืองแสงรอบ Terminal */
     public void stopTerminalGlow() {
         if (terminalGlowAnimation != null) {
             terminalGlowAnimation.stop();

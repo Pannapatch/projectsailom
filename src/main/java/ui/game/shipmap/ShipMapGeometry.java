@@ -6,19 +6,32 @@ import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
 
+/** วาดรูปทรงคงที่ของแผนผังยาน ได้แก่ ตัวยาน ทางเดิน และศูนย์กลาง */
 public final class ShipMapGeometry {
 
+    /** ความกว้างทางเดิน (พิกเซล) */
     private static final double CORRIDOR_WIDTH = 18.0;
     private static final Color CORRIDOR_FILL = Color.rgb(105, 112, 122, 0.42);
     private static final Color CORRIDOR_STROKE = Color.rgb(220, 235, 245, 0.82);
+    /** ป้องกันการสร้างอ็อบเจกต์ของคลาสยูทิลิตี */
     private ShipMapGeometry() {}
 
+    /**
+     * วาดตัวยาน ทางเดิน และศูนย์กลางลงในพื้นที่วาด
+     *
+     * @param drawing พื้นที่วาด
+     */
     public static void drawOn(Pane drawing) {
         drawHull(drawing);
         drawCorridors(drawing);
         drawHub(drawing);
     }
 
+    /**
+     * กำหนดพื้นที่วาด
+     *
+     * @param drawing พื้นที่วาด
+     */
     private static void drawHull(Pane drawing) {
         Polygon hull = new Polygon(42, 265, 115, 105, 265, 42, 790, 42, 930, 145, 965, 300, 895, 485, 760, 545, 230, 545, 95, 465, 42, 350);
         hull.setFill(Color.rgb(15, 20, 20, 0.50));
@@ -27,6 +40,11 @@ public final class ShipMapGeometry {
         drawing.getChildren().add(hull);
     }
 
+    /**
+     * กำหนดพื้นที่วาด
+     *
+     * @param drawing พื้นที่วาด
+     */
     private static void drawCorridors(Pane drawing) {
         addCorridor(drawing, new double[][]{{390, 205}, {555, 205}, {555, 235}, {640, 235}, {640, 365}, {555, 365}, {555, 395}, {390, 395}, {390, 365}, {345, 365}, {345, 235}, {390, 235}, {390, 205}});
         addCorridor(drawing, new double[][]{{285, 280}, {320, 280}, {320, 260}, {345, 260}});
@@ -37,6 +55,12 @@ public final class ShipMapGeometry {
         addCorridor(drawing, new double[][]{{270, 435}, {310, 435}, {310, 350}, {345, 350}});
     }
 
+    /**
+     * กำหนดพื้นที่วาด
+     *
+     * @param drawing พื้นที่วาด
+     * @param points จุดของเส้นทางเดิน
+     */
     private static void addCorridor(Pane drawing, double[][] points) {
         if (points == null || points.length < 2) return;
         double half = CORRIDOR_WIDTH / 2.0;
@@ -82,6 +106,11 @@ public final class ShipMapGeometry {
         drawing.getChildren().add(corridor);
     }
 
+    /**
+     * กำหนดพื้นที่วาด
+     *
+     * @param drawing พื้นที่วาด
+     */
     private static void drawHub(Pane drawing) {
         Rectangle hub = new Rectangle(480, 290, 10, 10);
         hub.setFill(Color.rgb(255, 255, 255, 0.92));

@@ -1,7 +1,11 @@
 package validation;
 
+/**
+ * กฎรหัสผ่านระดับ MEDIUM: รหัสผ่านต้องมีชื่อเต็มภาษาอังกฤษของเดือนลำดับคี่ (January, March, May, July, September, November) โดยไม่สนตัวพิมพ์
+ */
 public class OddMonthRule implements PasswordRule {
 
+    /** ชื่อเดือนลำดับคี่ที่ยอมรับ */
     private static final String[] ODD_MONTHS = {
             "January",
             "March",
@@ -11,6 +15,12 @@ public class OddMonthRule implements PasswordRule {
             "November"
     };
 
+    /**
+     * ตรวจว่ารหัสผ่านต้องมีชื่อเต็มภาษาอังกฤษของเดือนลำดับคี่ (January, March, May, July, September, November) โดยไม่สนตัวพิมพ์
+     *
+     * @param password รหัสผ่านที่ต้องการตรวจ
+     * @return {@code true} ถ้าผ่านกฎ หรือ {@code false} ถ้าไม่ผ่านหรือเป็น {@code null}
+     */
     @Override
     public boolean isValid(String password) {
         if (password == null) {
@@ -28,11 +38,21 @@ public class OddMonthRule implements PasswordRule {
         return false;
     }
 
+    /**
+     * คืนคำอธิบายกฎเป็นภาษาอังกฤษสำหรับแสดงใน Security Terminal
+     *
+     * @return คำอธิบายกฎเป็นภาษาอังกฤษสำหรับแสดงใน Security Terminal
+     */
     @Override
     public String getDescription() {
         return "Password must contain the full name of at least one odd-numbered month in English.";
     }
 
+    /**
+     * คืนค่า {@link RuleDifficulty#MEDIUM}
+     *
+     * @return {@link RuleDifficulty#MEDIUM}
+     */
     @Override
     public RuleDifficulty getDifficulty() {
         return RuleDifficulty.MEDIUM;

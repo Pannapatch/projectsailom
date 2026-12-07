@@ -17,18 +17,30 @@ import javafx.util.Duration;
 import ui.component.MeteorField;
 import ui.component.SpaceBackground;
 
+/**
+ * หน้าเริ่มเกม แสดงชื่อเกมและปุ่ม START GAME แล้วต่อด้วยหน้าเนื้อเรื่อง {@link StoryScreen}
+ */
 public class StartScreen {
 
+    /** โหนดรากของหน้าจอ */
     private final StackPane root = new StackPane();
+    /** เรียกเมื่อเนื้อเรื่องจบ */
     private final Runnable onStoryComplete;
     private final SpaceBackground background;
     private final Pane meteorLayer = new Pane();
     private final MeteorField meteorField;
+    /** หน้าเนื้อเรื่อง */
     private final StoryScreen storyScreen;
     private VBox startContent;
     private Button startButton;
+    /** ป้องกันการกดเริ่มซ้ำ */
     private boolean starting = false;
 
+    /**
+     * สร้างอ็อบเจกต์ {@code StartScreen} ตามค่าที่กำหนด
+     *
+     * @param onStoryComplete เรียกเมื่อผู้เล่นอ่านเนื้อเรื่องจบ
+     */
     public StartScreen(Runnable onStoryComplete) {
         this.onStoryComplete = onStoryComplete;
 
@@ -41,6 +53,7 @@ public class StartScreen {
         storyScreen.setOnFinished(() -> {if (this.onStoryComplete != null) this.onStoryComplete.run();});
     }
 
+    /** ซ้อนฉากหลัง อุกกาบาต เนื้อหาหน้าเริ่ม และหน้าเนื้อเรื่อง */
     private void createScreen() {
         root.setPrefSize(1200, 750);
         root.getChildren().add(background);
@@ -56,6 +69,7 @@ public class StartScreen {
         root.getChildren().add(storyScreen);
     }
 
+    /** สร้างชื่อเกม คำบรรยาย และปุ่ม START GAME */
     private void createStartContent() {
         Label title = new Label("FINAL MINUTES");
         title.setTextFill(Color.WHITE);
@@ -90,6 +104,7 @@ public class StartScreen {
         root.getChildren().add(startContent);
     }
 
+    /** ตกแต่งปุ่ม START GAME */
     private void styleStartButton() {
         startButton.setTextFill(Color.WHITE);
         startButton.setFont(Font.font("Arial", FontWeight.BOLD, 13));
@@ -106,6 +121,7 @@ public class StartScreen {
         startButton.setOnMouseExited(event -> startButton.setStyle("-fx-background-color: rgba(255,255,255,0.035);" + "-fx-cursor: hand;"));
     }
 
+    /** ซ่อนหน้าเริ่มด้วยแอนิเมชันแล้วเริ่มหน้าเนื้อเรื่อง */
     private void beginStory() {
         if (starting) return;
         starting = true;
@@ -129,8 +145,14 @@ public class StartScreen {
         transition.play();
     }
 
+    /**
+     * คืนโหนดรากของหน้าจอ
+     *
+     * @return โหนดรากของหน้าจอ
+     */
     public StackPane getRoot() {return root;}
 
+    /** หยุดแอนิเมชันอุกกาบาตและฉากหลัง */
     public void stop() {
         meteorField.stop();
         background.stopAnimations();

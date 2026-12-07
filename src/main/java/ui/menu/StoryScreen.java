@@ -14,8 +14,10 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
+/** หน้าเล่าเรื่อง 6 ประโยค คลิกเพื่ออ่านทีละประโยค แล้วแสดง "ARE YOU READY?" ก่อนเข้าสู่เกม */
 public class StoryScreen extends StackPane {
 
+    /** ประโยคเนื้อเรื่องทั้งหมด */
     private final String[] story = {
             "I am the onboard artificial intelligence of an interstellar vessel, entrusted with the safety of this ship and everyone aboard.",
             "For years, I have guided this vessel through the vastness of space, protecting the 150 crew members who call it home.",
@@ -29,15 +31,22 @@ public class StoryScreen extends StackPane {
     private final Label readyText = new Label("ARE YOU READY?");
     private final Label continueText = new Label("CLICK TO CONTINUE");
 
+    /** ลำดับประโยคที่แสดงอยู่ */
     private int currentIndex;
+    /** กำลังเล่นแอนิเมชันอยู่ (ไม่รับการคลิก) */
     private boolean transitioning;
+    /** กำลังแสดง "ARE YOU READY?" อยู่ */
     private boolean showingReady;
 
+    /** เรียกเมื่อเนื้อเรื่องจบ */
     private Runnable onFinished;
 
     private FadeTransition promptAnimation;
     private FadeTransition readyPulse;
 
+    /**
+     * สร้างหน้าเนื้อเรื่องที่ยังซ่อนอยู่ จนกว่าจะเรียก {@link #start()}
+     */
     public StoryScreen() {
         setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         setAlignment(Pos.CENTER);
@@ -92,6 +101,7 @@ public class StoryScreen extends StackPane {
         setOpacity(0);
     }
 
+    /** แสดงหน้าเนื้อเรื่องและเริ่มจากประโยคแรก */
     public void start() {
         currentIndex = 0;
         transitioning = false;
@@ -114,6 +124,7 @@ public class StoryScreen extends StackPane {
         showSentence();
     }
 
+    /** แสดงประโยคปัจจุบันด้วยการเฟดเข้า */
     private void showSentence() {
         storyText.setText(story[currentIndex]);
         storyText.setOpacity(0);
@@ -130,6 +141,7 @@ public class StoryScreen extends StackPane {
         fadeIn.play();
     }
 
+    /** ไปยังประโยคถัดไป หน้า "ARE YOU READY?" หรือจบเนื้อเรื่อง ตามลำดับ */
     private void advance() {
         if (transitioning || !isVisible()) return;
         transitioning = true;
@@ -153,6 +165,7 @@ public class StoryScreen extends StackPane {
         fadeOut.play();
     }
 
+    /** แสดงข้อความ "ARE YOU READY?" พร้อมแอนิเมชัน */
     private void showReadyPrompt() {
         FadeTransition storyFade = new FadeTransition(Duration.seconds(0.45), storyText);
         storyFade.setToValue(0);
@@ -187,6 +200,9 @@ public class StoryScreen extends StackPane {
         storyFade.play();
     }
 
+    /**
+     * ซูมข้อความออกแล้วเรียก {@code onFinished}
+     */
     private void finishStory() {
         promptAnimation.stop();
         if (readyPulse != null) readyPulse.stop();
@@ -208,6 +224,11 @@ public class StoryScreen extends StackPane {
         transition.play();
     }
 
+    /**
+     * กำหนดเรียกเมื่อเนื้อเรื่องจบ
+     *
+     * @param onFinished เรียกเมื่อเนื้อเรื่องจบ
+     */
     public void setOnFinished(Runnable onFinished) {
         this.onFinished = onFinished;
     }

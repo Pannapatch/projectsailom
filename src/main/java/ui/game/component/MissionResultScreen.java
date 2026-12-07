@@ -21,9 +21,14 @@ import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 import manager.GameManager;
 
+/**
+ * หน้าสรุปผลภารกิจ (Mission Debriefing) แสดงเกรด ข้อความประเมิน และจำนวนผู้รอด ผู้สูญหาย และลูกเรือทั้งหมด
+ */
 public final class MissionResultScreen extends StackPane {
 
+    /** ตัวจัดการเกมที่ใช้อ่านผลลัพธ์ */
     private final GameManager gameManager;
+    /** เรียกเมื่อผู้เล่นกดเริ่มภารกิจใหม่ */
     private final Runnable onRestart;
 
     private final VBox card = new VBox(11);
@@ -31,6 +36,13 @@ public final class MissionResultScreen extends StackPane {
     private ParallelTransition activeTransition;
     private boolean transitioning;
 
+    /**
+     * สร้างอ็อบเจกต์ {@code MissionResultScreen} ตามค่าที่กำหนด
+     *
+     * @param gameManager ตัวจัดการเกม
+     * @param onRestart เรียกเมื่อกดปุ่มเริ่มใหม่
+     * @throws IllegalArgumentException ถ้าพารามิเตอร์ใดเป็น {@code null}
+     */
     public MissionResultScreen(GameManager gameManager, Runnable onRestart) {
         if (gameManager == null || onRestart == null) throw new IllegalArgumentException("GameManager and onRestart cannot be null.");
         this.gameManager = gameManager;
@@ -47,6 +59,7 @@ public final class MissionResultScreen extends StackPane {
         getChildren().add(card);
     }
 
+    /** ตั้งค่ารูปแบบการ์ดผลลัพธ์ */
     private void configureCard() {
 
         card.setAlignment(Pos.CENTER);
@@ -73,6 +86,9 @@ public final class MissionResultScreen extends StackPane {
         card.setEffect(shadow);
     }
 
+    /**
+     * สร้างเนื้อหาจากผลล่าสุดแล้วแสดงพร้อมแอนิเมชัน ปุ่มเป็น REPLAY MISSION เมื่อได้เกรด S หรือ ONE MORE CHANCE ในกรณีอื่น
+     */
     public void show() {
         if (activeTransition != null) {
             activeTransition.stop();
@@ -208,6 +224,13 @@ public final class MissionResultScreen extends StackPane {
         activeTransition.play();
     }
 
+    /**
+     * คืนกล่องสถิติหนึ่งช่อง
+     *
+     * @param title หัวข้อสถิติ
+     * @param value ป้ายแสดงค่า
+     * @return กล่องสถิติหนึ่งช่อง
+     */
     private VBox createStatBlock(String title, Label value) {
         Label caption = createLabel(title, 9, Color.rgb(185, 192, 202), true);
 
@@ -228,6 +251,15 @@ public final class MissionResultScreen extends StackPane {
         return block;
     }
 
+    /**
+     * คืนป้ายข้อความ
+     *
+     * @param text ข้อความ
+     * @param size ขนาดตัวอักษร
+     * @param color สีตัวอักษร
+     * @param bold {@code true} สำหรับตัวหนา
+     * @return ป้ายข้อความ
+     */
     private Label createLabel(String text, double size, Color color, boolean bold) {
         Label label = new Label(text);
         label.setTextFill(color);
@@ -237,6 +269,11 @@ public final class MissionResultScreen extends StackPane {
         return label;
     }
 
+    /**
+     * คืนเส้นคั่น
+     *
+     * @return เส้นคั่น
+     */
     private Region createDivider() {
         Region divider = new Region();
 
@@ -246,6 +283,9 @@ public final class MissionResultScreen extends StackPane {
         return divider;
     }
 
+    /**
+     * ซ่อนหน้าสรุปผลพร้อมแอนิเมชัน แล้วเรียก {@code onRestart}
+     */
     private void playRestartTransition() {
         if (transitioning) return;
         transitioning = true;
@@ -287,6 +327,7 @@ public final class MissionResultScreen extends StackPane {
         activeTransition.play();
     }
 
+    /** ซ่อนหน้าสรุปผลทันทีโดยไม่มีแอนิเมชัน */
     public void hide() {
         if (activeTransition != null) {
             activeTransition.stop();

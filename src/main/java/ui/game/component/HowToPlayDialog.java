@@ -9,12 +9,23 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+/**
+ * ปุ่ม "?" และหน้าต่างคู่มือการเล่น 6 หัวข้อ
+ * แจ้งผ่าน callback เมื่อเปิดและปิด เพื่อให้หน้าเกมหยุดและเล่นต่อได้
+ */
 public class HowToPlayDialog extends StackPane {
 
+    /** ฉากหลังมืดที่มีหน้าต่างคู่มือ */
     private final StackPane overlay = new StackPane();
     private final Runnable onOpen;
     private final Runnable onClose;
 
+    /**
+     * สร้างอ็อบเจกต์ {@code HowToPlayDialog} ตามค่าที่กำหนด
+     *
+     * @param onOpen เรียกเมื่อเปิดคู่มือ
+     * @param onClose เรียกเมื่อปิดคู่มือ
+     */
     public HowToPlayDialog(Runnable onOpen, Runnable onClose) {
         this.onOpen = onOpen;
         this.onClose = onClose;
@@ -88,6 +99,11 @@ public class HowToPlayDialog extends StackPane {
         getChildren().addAll(helpButton, overlay);
     }
 
+    /**
+     * คืนหน้าต่างคู่มือพร้อมเนื้อหาแบบเลื่อนได้
+     *
+     * @return หน้าต่างคู่มือพร้อมเนื้อหาแบบเลื่อนได้
+     */
     private VBox createDialog() {
         Label heading = new Label("HOW TO PLAY");
         heading.setStyle(
@@ -209,6 +225,14 @@ public class HowToPlayDialog extends StackPane {
         return dialog;
     }
 
+    /**
+     * คืนกล่องเนื้อหาหนึ่งหัวข้อ
+     *
+     * @param number หมายเลขหัวข้อ
+     * @param title ชื่อหัวข้อ
+     * @param description คำอธิบาย
+     * @return กล่องเนื้อหาหนึ่งหัวข้อ
+     */
     private VBox createSection(String number, String title, String description) {
         Label numberLabel = new Label(number);
         numberLabel.setMinWidth(30);
@@ -257,6 +281,9 @@ public class HowToPlayDialog extends StackPane {
         return section;
     }
 
+    /**
+     * เปิดคู่มือและเรียก {@code onOpen}
+     */
     public void open() {
         if (overlay.isVisible()) return;
         overlay.setManaged(true);
@@ -265,6 +292,9 @@ public class HowToPlayDialog extends StackPane {
         if (onOpen != null) onOpen.run();
     }
 
+    /**
+     * ปิดคู่มือและเรียก {@code onClose}
+     */
     public void close() {
         if (!overlay.isVisible()) return;
         overlay.setVisible(false);
@@ -272,6 +302,11 @@ public class HowToPlayDialog extends StackPane {
         if (onClose != null) onClose.run();
     }
 
+    /**
+     * คืนค่า {@code true} ถ้าคู่มือเปิดอยู่
+     *
+     * @return {@code true} ถ้าคู่มือเปิดอยู่
+     */
     public boolean isOpen() {
         return overlay.isVisible();
     }

@@ -38,11 +38,20 @@ import ui.game.component.MissionResultScreen;
 
 import java.util.Locale;
 
+/**
+ * หน้าศูนย์บัญชาการ (Command Center) ซึ่งเป็นหน้าเล่นเกมหลัก
+ * <p>แสดงแผนผังยาน ตัวจับเวลาภารกิจ 7 นาที และจำนวนลูกเรือรอดชีวิต
+ * เป็นที่อยู่ของ Game Loop ({@link AnimationTimer}) ที่ส่งเวลาให้ {@link GameManager}
+ * ทุกเฟรม และซ้อนเลเยอร์ของ Security Terminal มินิเกม หน้าสรุปผล และคู่มือ</p>
+ */
 public class BlueprintScreen extends StackPane {
 
+    /** ความยาวภารกิจ 7 นาที (วินาที) */
     private static final double MISSION_DURATION_SECONDS = 7 * 60;
 
+    /** ตัวจัดการตรรกะเกม */
     private final GameManager gameManager;
+    /** ตัวควบคุมความเร็วเกม 1x/10x */
     private final GameSpeedController speedController = new GameSpeedController();
 
     private final Label crewLabel = new Label();
@@ -51,12 +60,17 @@ public class BlueprintScreen extends StackPane {
 
     private final ProgressBar missionProgress = new ProgressBar(1.0);
 
+    /** เลเยอร์สำหรับแสดง Security Terminal */
     private final StackPane terminalLayer = new StackPane();
+    /** เลเยอร์สำหรับแสดงมินิเกม Signal Routing */
     private final StackPane miniGameLayer = new StackPane();
 
+    /** หน้าสรุปผลเมื่อภารกิจจบ */
     private final MissionResultScreen missionResultScreen;
 
+    /** หน้าต่างป้อนรหัสผ่านของห้อง */
     private final SecurityTerminal securityTerminal;
+    /** คู่มือการเล่นซึ่งหยุดเกมชั่วคราวเมื่อเปิด */
     private final HowToPlayDialog howToPlayDialog;
 
     private final SpaceBackground spaceBackground;
@@ -66,24 +80,40 @@ public class BlueprintScreen extends StackPane {
     private boolean gameTimerActive;
     private boolean shouldResumeAfterHelp;
 
+    /** แผนผังยานและการ์ดห้อง */
     private ShipMapView shipMap;
+    /**
+     * มินิเกมที่เปิดอยู่ ({@code null} ถ้าไม่มี)
+     */
     private SignalSequencePane activeMiniGame;
 
     private Point2D terminalOrigin = Point2D.ZERO;
 
+    /** เวลาของเฟรมก่อนหน้า (นาโนวินาที) 0 หมายถึงยังไม่มีเฟรมก่อนหน้า */
     private long previousFrame;
 
+    /** เวลาภารกิจที่เหลือ (วินาที) */
     private double missionRemaining = MISSION_DURATION_SECONDS;
 
+    /** บอกว่า Security Terminal เปิดอยู่หรือไม่ */
     private boolean terminalOpen;
+    /** บอกว่าภารกิจจบแล้วหรือไม่ */
     private boolean missionFinished;
 
     private boolean announcedSixMinutes;
     private boolean announcedThreeMinutes;
     private boolean announcedOneMinute;
 
+    /** Game Loop ที่ทำงานทุกเฟรม */
     private final AnimationTimer gameTimer;
 
+    /**
+     * สร้างหน้าศูนย์บัญชาการและ Game Loop (ยังไม่เริ่มทำงานจนกว่าจะเรียก {@link #start()})
+     * ในแต่ละเฟรม เวลาจริงถูกจำกัดไม่เกิน 0.25 วินาทีแล้วคูณด้วยความเร็วเกม
+     *
+     * @param gameManager ตัวจัดการตรรกะเกม
+     * @throws IllegalArgumentException ถ้า {@code gameManager} เป็น {@code null}
+     */
     public BlueprintScreen(GameManager gameManager) {
 
         if (gameManager == null) throw new IllegalArgumentException("GameManager cannot be null.");
@@ -131,6 +161,7 @@ public class BlueprintScreen extends StackPane {
         };
     }
 
+    /** เริ่ม Game Loop และแอนิเมชันอุกกาบาต ไม่ทำอะไรถ้าภารกิจจบแล้ว */
     public void start() {
 
         if (missionFinished) return;
@@ -140,6 +171,7 @@ public class BlueprintScreen extends StackPane {
         gameTimerActive = true;
     }
 
+    /** หยุด Game Loop แอนิเมชันทั้งหมด และมินิเกมที่เปิดอยู่ */
     public void stop() {
 
         gameTimer.stop();
@@ -153,6 +185,11 @@ public class BlueprintScreen extends StackPane {
         if (activeMiniGame != null) activeMiniGame.dispose();
     }
 
+    /**
+     * สร้างเลย์เอาต์หลัก: แถบหัว (ชื่อ ตัวจับเวลา ปุ่มความเร็ว จำนวนลูกเรือ) และแผนผังยาน
+     *
+     * @return โหนดเลย์เอาต์หลัก
+     */
     private Node createMainLayout() {
 
         BorderPane layout = new BorderPane();
@@ -240,6 +277,7 @@ public class BlueprintScreen extends StackPane {
         return layout;
     }
 
+    /** ตั้งค่าเลเยอร์ Terminal และมินิเกมให้ซ่อนไว้และดักการคลิกที่พื้นหลัง */
     private void configureOverlayLayers() {
 
         terminalLayer.setVisible(false);
@@ -255,6 +293,12 @@ public class BlueprintScreen extends StackPane {
         miniGameLayer.setOnMouseClicked(event -> event.consume());
     }
 
+    /**
+     * เปิด Security Terminal ของห้องพร้อมแอนิเมชันขยายจากตำแหน่งการ์ดห้อง
+     * ไม่ทำอะไรถ้า Terminal เปิดอยู่แล้วหรือภารกิจจบแล้ว
+     *
+     * @param room ห้องที่ผู้เล่นคลิก
+     */
     private void openTerminal(Room room) {
 
         if (terminalOpen || missionFinished || room == null) return;
@@ -299,6 +343,7 @@ public class BlueprintScreen extends StackPane {
         new ParallelTransition(dim, scale, move).play();
     }
 
+    /** ปิด Security Terminal พร้อมแอนิเมชันย่อกลับไปที่การ์ดห้อง */
     private void closeTerminal() {
 
         if (!terminalOpen) return;
@@ -332,15 +377,18 @@ public class BlueprintScreen extends StackPane {
         transition.play();
     }
 
+    /** รีเฟรชข้อมูลใน Terminal ถ้าเปิดอยู่ */
     private void refreshTerminal() {
         if (terminalOpen) securityTerminal.refresh();
     }
 
+    /** อัปเดตแผนที่และจำนวนลูกเรือเมื่อข้อมูลห้องใน Terminal เปลี่ยน */
     private void handleTerminalRoomUpdated() {
         shipMap.updateRooms();
         refreshCrewCount();
     }
 
+    /** ใช้ Crew Assistance ของ Veteran Quarters ที่เลือกอยู่ แล้วแสดงข้อความยืนยัน */
     private void requestVeteranAssistance() {
         Room room = securityTerminal.getSelectedRoom();
 
@@ -353,6 +401,7 @@ public class BlueprintScreen extends StackPane {
         shipMap.updateRooms();
     }
 
+    /** เปิดมินิเกม Signal Routing ของ Security Control ถ้าพร้อมเล่น */
     private void openSignalMiniGame() {
         Room room = securityTerminal.getSelectedRoom();
 
@@ -377,8 +426,10 @@ public class BlueprintScreen extends StackPane {
         miniGameLayer.setVisible(true);
     }
 
+    /** อัปเดตข้อความจำนวนลูกเรือรอดชีวิต / ทั้งหมด */
     private void refreshCrewCount() {crewLabel.setText(gameManager.getSurvivingCrewCount() + " / " + gameManager.getTotalCrewCount());}
 
+    /** อัปเดตตัวจับเวลาและแถบความคืบหน้า เปลี่ยนเป็นสีแดงเมื่อเหลือไม่เกิน 1 นาที */
     private void updateMissionDisplay() {
         int seconds = (int) Math.ceil(missionRemaining);
 
@@ -394,6 +445,7 @@ public class BlueprintScreen extends StackPane {
         }
     }
 
+    /** แสดงข้อความแจ้งเตือนเมื่อเวลาเหลือ 6, 3 และ 1 นาที (ครั้งละหนึ่งครั้ง) */
     private void updateMilestoneMessage() {
         if (!announcedSixMinutes && missionRemaining <= 360) {
             announcedSixMinutes = true;
@@ -411,6 +463,7 @@ public class BlueprintScreen extends StackPane {
         }
     }
 
+    /** จบภารกิจ: หยุด Game Loop ปิดหน้าต่างย่อย เล่นเสียงจบภารกิจ และแสดงหน้าสรุปผล */
     private void finishMission() {
 
         if (missionFinished) return;
@@ -441,8 +494,10 @@ public class BlueprintScreen extends StackPane {
         showMissionResult();
     }
 
+    /** แสดงหน้าสรุปผลภารกิจ */
     private void showMissionResult() {missionResultScreen.show();}
 
+    /** เริ่มภารกิจใหม่: รีเซ็ตเกม ความเร็ว ตัวจับเวลา ข้อความ และเริ่ม Game Loop อีกครั้ง */
     private void restartMission() {
         if (activeMiniGame != null) {
             activeMiniGame.dispose();
@@ -488,6 +543,12 @@ public class BlueprintScreen extends StackPane {
         gameTimerActive = true;
     }
 
+    /**
+     * คืนเวลาคงเหลือรูปแบบ {@code mm:ss} หรือ {@code LOST} ถ้าห้อง BREACHED
+     *
+     * @param room ห้องที่ต้องการ
+     * @return เวลาคงเหลือรูปแบบ {@code mm:ss} หรือ {@code LOST} ถ้าห้อง BREACHED
+     */
     private String roomTimerText(Room room) {
         if (room.getStatus() == RoomStatus.BREACHED) return "LOST";
         double time = room.getStatus() == RoomStatus.CRITICAL ? room.getCriticalTime() : room.getProtectionTime();
@@ -496,6 +557,7 @@ public class BlueprintScreen extends StackPane {
         return String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
     }
 
+    /** หยุด Game Loop ชั่วคราวเมื่อเปิดคู่มือ และจำไว้ว่าต้องเล่นต่อหรือไม่ */
     private void pauseGameForHelp() {
         shouldResumeAfterHelp = gameTimerActive;
         if (shouldResumeAfterHelp) {
@@ -504,6 +566,7 @@ public class BlueprintScreen extends StackPane {
         }
     }
 
+    /** เล่นต่อหลังปิดคู่มือ ถ้าก่อนหน้านั้นเกมกำลังเดินอยู่ */
     private void resumeGameAfterHelp() {
         if (shouldResumeAfterHelp && !missionFinished) {
             previousFrame = 0;

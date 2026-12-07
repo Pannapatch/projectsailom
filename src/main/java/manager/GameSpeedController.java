@@ -5,11 +5,18 @@ import javafx.scene.control.Button;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+/**
+ * ควบคุมความเร็วของเวลาในเกม สลับระหว่าง 1x กับ 10x ด้วยปุ่มเดียว
+ * ปุ่มจะเปลี่ยนเป็นสีส้มเมื่อเร่งเป็น 10x
+ */
 public class GameSpeedController {
 
+    /** ตัวคูณความเร็วปัจจุบัน (1.0 หรือ 10.0) */
     private double speed = 1.0;
+    /** ปุ่มที่แสดงและสลับความเร็ว */
     private final Button speedButton = new Button();
 
+    /** สร้างปุ่มความเร็วเริ่มต้นที่ 1x */
     public GameSpeedController() {
         speedButton.setFont(Font.font("Arial", FontWeight.BOLD, 11));
         speedButton.setTextFill(javafx.scene.paint.Color.WHITE);
@@ -20,11 +27,13 @@ public class GameSpeedController {
         speedButton.setOnAction(event -> toggleSpeed());
     }
 
+    /** สลับความเร็วระหว่าง 1x กับ 10x แล้วอัปเดตปุ่ม */
     private void toggleSpeed() {
         speed = (speed == 1.0) ? 10.0 : 1.0;
         updateButton();
     }
 
+    /** อัปเดตข้อความและสีของปุ่มตามความเร็วปัจจุบัน */
     private void updateButton() {
         speedButton.setText("SPEED: " + (int) speed + "x");
         if (speed == 10.0) {speedButton.setStyle(
@@ -46,13 +55,24 @@ public class GameSpeedController {
         }
     }
 
+    /**
+     * คืนตัวคูณความเร็วปัจจุบัน
+     *
+     * @return ตัวคูณความเร็วปัจจุบัน
+     */
     public double getSpeed() {
         return speed;
     }
+    /**
+     * คืนปุ่มสำหรับวางในหน้าจอ
+     *
+     * @return ปุ่มสำหรับวางในหน้าจอ
+     */
     public Button getButton() {
         return speedButton;
     }
 
+    /** คืนความเร็วเป็น 1x เมื่อเริ่มภารกิจใหม่ */
     public void reset() {
         speed = 1.0;
         updateButton();

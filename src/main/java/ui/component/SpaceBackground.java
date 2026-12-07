@@ -24,27 +24,56 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * ฉากหลังอวกาศที่ประกอบด้วยภาพพื้นหลัง เนบิวลา ดาวกะพริบ และขอบมืด พร้อมแอนิเมชันเคลื่อนไหวช้า ๆ
+ */
 public class SpaceBackground extends Pane {
 
     private final Random random = new Random();
+    /** แอนิเมชันทั้งหมด เพื่อหยุดได้ภายหลัง */
     private final List<Animation> animations = new ArrayList<>();
+    /** ใช้รูปแบบหน้าแผนที่ (ซูมและอิ่มตัวสีมากขึ้น) หรือไม่ */
     private final boolean blueprintStyle;
 
     private ImageView background;
     private ColorAdjust backgroundLight;
 
+    /**
+     * สร้างฉากหลังด้วยภาพยานแบบปกติ
+     *
+     * @throws IllegalArgumentException ถ้าไม่พบไฟล์ภาพ
+     */
     public SpaceBackground() {
         this("/images/ship_background.jpg", false);
     }
 
+    /**
+     * สร้างอ็อบเจกต์ {@code SpaceBackground} ตามค่าที่กำหนด
+     *
+     * @param imagePath พาธภาพพื้นหลังใน resources
+     * @throws IllegalArgumentException ถ้าไม่พบไฟล์ภาพ
+     */
     public SpaceBackground(String imagePath) {
         this(imagePath, false);
     }
 
+    /**
+     * สร้างอ็อบเจกต์ {@code SpaceBackground} ตามค่าที่กำหนด
+     *
+     * @param blueprintStyle {@code true} สำหรับรูปแบบหน้าแผนที่
+     * @throws IllegalArgumentException ถ้าไม่พบไฟล์ภาพ
+     */
     public SpaceBackground(boolean blueprintStyle) {
         this("/images/ship_background.jpg", blueprintStyle);
     }
 
+    /**
+     * สร้างอ็อบเจกต์ {@code SpaceBackground} ตามค่าที่กำหนด
+     *
+     * @param imagePath พาธภาพพื้นหลัง
+     * @param blueprintStyle {@code true} สำหรับรูปแบบหน้าแผนที่
+     * @throws IllegalArgumentException ถ้าไม่พบไฟล์ภาพ
+     */
     private SpaceBackground(String imagePath, boolean blueprintStyle) {
         this.blueprintStyle = blueprintStyle;
 
@@ -57,6 +86,12 @@ public class SpaceBackground extends Pane {
         startBackgroundAnimations();
     }
 
+    /**
+     * กำหนดพาธภาพพื้นหลัง
+     *
+     * @param imagePath พาธภาพพื้นหลัง
+     * @throws IllegalArgumentException ถ้าไม่พบไฟล์ภาพ
+     */
     private void createBackgroundImage(String imagePath) {
 
         var imageStream = getClass().getResourceAsStream(imagePath);
@@ -84,6 +119,7 @@ public class SpaceBackground extends Pane {
         getChildren().add(background);
     }
 
+    /** สร้างกลุ่มเนบิวลาเรืองแสง */
     private void createNebula() {
 
         Pane nebulaLayer = new Pane();
@@ -147,6 +183,13 @@ public class SpaceBackground extends Pane {
         animateNebula(nebulaThree, 15, -25);
     }
 
+    /**
+     * คืนวงกลมเบลอสำหรับเนบิวลา
+     *
+     * @param radius รัศมี
+     * @param color สี
+     * @return วงกลมเบลอสำหรับเนบิวลา
+     */
     private Circle createNebulaCircle(double radius, Color color) {
         Circle circle = new Circle(radius);
 
@@ -168,6 +211,13 @@ public class SpaceBackground extends Pane {
         return circle;
     }
 
+    /**
+     * กำหนดวงกลมเนบิวลา
+     *
+     * @param circle วงกลมเนบิวลา
+     * @param distanceX ระยะเลื่อนแนวนอน
+     * @param distanceY ระยะเลื่อนแนวตั้ง
+     */
     private void animateNebula(Circle circle, double distanceX, double distanceY) {
         TranslateTransition drift = new TranslateTransition(
                 Duration.seconds(22 + random.nextInt(10)),
@@ -194,6 +244,7 @@ public class SpaceBackground extends Pane {
         animations.add(animation);
     }
 
+    /** สร้างดาวแบบสุ่มพร้อมแอนิเมชันกะพริบ */
     private void createStars() {
 
         Pane starLayer = new Pane();
@@ -239,6 +290,7 @@ public class SpaceBackground extends Pane {
         getChildren().add(starLayer);
     }
 
+    /** สร้างขอบมืดรอบภาพ */
     private void createVignette() {
 
         Rectangle vignette = new Rectangle();
@@ -278,6 +330,7 @@ public class SpaceBackground extends Pane {
         getChildren().add(vignette);
     }
 
+    /** เริ่มแอนิเมชันซูมและแสงของภาพพื้นหลัง */
     private void startBackgroundAnimations() {
 
         if (background != null) {
@@ -342,6 +395,7 @@ public class SpaceBackground extends Pane {
         }
     }
 
+    /** หยุดแอนิเมชันทั้งหมดของฉากหลัง */
     public void stopAnimations() {
         for (Animation animation : new ArrayList<>(animations)) animation.stop();
         animations.clear();

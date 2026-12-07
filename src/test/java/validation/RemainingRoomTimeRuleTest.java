@@ -1,11 +1,11 @@
 package validation;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.Test;
 
 import model.Room;
 import model.RoomStatus;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class RemainingRoomTimeRuleTest {
 

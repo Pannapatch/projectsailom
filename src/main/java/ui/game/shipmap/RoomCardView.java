@@ -22,8 +22,13 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+/**
+ * การ์ดห้องบนแผนผังยาน แสดงชื่อ เวลา จำนวนลูกเรือ และสถานะ
+ * สีของการ์ดเปลี่ยนตามสถานะ และเล่นเสียงเมื่อห้องเพิ่งถูกบุกรุก
+ */
 public final class RoomCardView extends StackPane {
 
+    /** ห้องที่การ์ดนี้แสดง */
     private final Room room;
     private final Rectangle outline;
     private final Label timerLabel = new Label();
@@ -34,14 +39,29 @@ public final class RoomCardView extends StackPane {
     private final double cardWidth;
     private final double cardHeight;
 
+    /** ฟังก์ชันแปลงห้องเป็นข้อความเวลา */
     private final Function<Room, String> timerFormatter;
     private final DropShadow hoverGlow = new DropShadow();
 
     private Timeline glowTransition;
     private boolean hovering;
     private RoomStatus lastGlowStatus;
+    /** สถานะครั้งก่อน ใช้ตรวจว่าห้องเพิ่งเปลี่ยนเป็น BREACHED หรือไม่ */
     private RoomStatus previousStatus;
 
+    /**
+     * สร้างอ็อบเจกต์ {@code RoomCardView} ตามค่าที่กำหนด
+     *
+     * @param room ห้องที่แสดง
+     * @param x ตำแหน่ง x บนแผนที่
+     * @param y ตำแหน่ง y บนแผนที่
+     * @param width ความกว้างการ์ด
+     * @param height ความสูงการ์ด
+     * @param timerFormatter แปลงห้องเป็นข้อความเวลา
+     * @param onHover เรียกเมื่อเมาส์เข้า (อาจเป็น {@code null})
+     * @param onExit เรียกเมื่อเมาส์ออก (อาจเป็น {@code null})
+     * @param onClick เรียกเมื่อคลิกการ์ด (อาจเป็น {@code null})
+     */
     public RoomCardView(Room room, double x, double y, double width, double height, Function<Room, String> timerFormatter, Consumer<RoomCardView> onHover, Consumer<RoomCardView> onExit, Consumer<RoomCardView> onClick) {
         this.room = room;
         this.mapX = x;
@@ -115,21 +135,51 @@ public final class RoomCardView extends StackPane {
         updateAppearance();
     }
 
+    /**
+     * คืนห้องที่การ์ดนี้แสดง
+     *
+     * @return ห้องที่การ์ดนี้แสดง
+     */
     public Room getRoom() {
         return room;
     }
+    /**
+     * คืนตำแหน่ง x บนแผนที่
+     *
+     * @return ตำแหน่ง x บนแผนที่
+     */
     public double getMapX() {
         return mapX;
     }
+    /**
+     * คืนตำแหน่ง y บนแผนที่
+     *
+     * @return ตำแหน่ง y บนแผนที่
+     */
     public double getMapY() {
         return mapY;
     }
+    /**
+     * คืนความกว้างการ์ด
+     *
+     * @return ความกว้างการ์ด
+     */
     public double getCardWidth() {
         return cardWidth;
     }
+    /**
+     * คืนความสูงการ์ด
+     *
+     * @return ความสูงการ์ด
+     */
     public double getCardHeight() {
         return cardHeight;
     }
+    /**
+     * กำหนด{@code true} เพื่อแสดงแสงเรือง หรือ {@code false} เพื่อซ่อน
+     *
+     * @param show {@code true} เพื่อแสดงแสงเรือง หรือ {@code false} เพื่อซ่อน
+     */
     private void animateGlow(boolean show) {
         if (glowTransition != null) glowTransition.stop();
         Color targetColor = show ? getStatusGlowColor() : Color.TRANSPARENT;
@@ -143,6 +193,11 @@ public final class RoomCardView extends StackPane {
         glowTransition.play();
     }
 
+    /**
+     * คืนสีแสงเรืองตามสถานะห้อง
+     *
+     * @return สีแสงเรืองตามสถานะห้อง
+     */
     private Color getStatusGlowColor() {
         return switch (room.getStatus()) {
             case SECURE -> Color.rgb(145, 190, 155, 0.48);
@@ -151,6 +206,7 @@ public final class RoomCardView extends StackPane {
         };
     }
 
+    /** เปลี่ยนสีพื้นการ์ดตามสถานะห้อง */
     private void updateBackgroundColor() {
         switch (room.getStatus()) {
             case SECURE -> outline.setFill(Color.rgb(105, 112, 122, 0.70));
@@ -159,6 +215,7 @@ public final class RoomCardView extends StackPane {
         }
     }
 
+    /** อัปเดตสี ข้อความสถานะ และเวลา และเล่นเสียงเมื่อห้องเพิ่งเปลี่ยนเป็น BREACHED */
     public void updateAppearance() {
         RoomStatus status = room.getStatus();
         if (previousStatus != RoomStatus.BREACHED && status == RoomStatus.BREACHED) AudioManager.getInstance().playRoomBreach();

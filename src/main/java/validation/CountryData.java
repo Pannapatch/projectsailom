@@ -3,10 +3,15 @@ package validation;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * ข้อมูลรายชื่อประเทศแยกตามทวีป ใช้ใน {@link CountryRule}
+ */
 public final class CountryData {
 
+    /** ป้องกันการสร้างอ็อบเจกต์ของคลาสข้อมูล */
     private CountryData() {}
 
+    /** รายชื่อประเทศของแต่ละทวีป */
     private static final Map<Continent, List<String>> COUNTRIES = Map.of(
             Continent.AFRICA, List.of(
                     "Algeria", "Angola", "Benin", "Botswana",
@@ -76,6 +81,12 @@ public final class CountryData {
             )
     );
 
+    /**
+     * คืนรายชื่อประเทศของทวีปนั้น หรือรายการว่างถ้าไม่มีข้อมูล
+     *
+     * @param continent ทวีปที่ต้องการ
+     * @return รายชื่อประเทศของทวีปนั้น หรือรายการว่างถ้าไม่มีข้อมูล
+     */
     public static List<String> getCountries(Continent continent) {
         return COUNTRIES.getOrDefault(continent, List.of());
     }

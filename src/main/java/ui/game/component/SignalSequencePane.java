@@ -27,10 +27,24 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
+/**
+ * มินิเกม Signal Routing ของ Security Control
+ * <p>ผู้เล่นต้องคลิกปุ่มสีที่ถูกสลับตำแหน่งให้ตรงกับลำดับเป้าหมาย 5 สีภายใน 10 วินาที
+ * เลือกผิดจะเริ่มลำดับเดิมใหม่ หมดเวลาจะสุ่มลำดับใหม่ เมื่อสำเร็จจะเรียก
+ * {@link SecurityControl#completeMiniGame()}</p>
+ */
 public final class SignalSequencePane extends StackPane {
 
+    /**
+     * สัญญาณสีหนึ่งสี
+     *
+     * @param name ชื่อสี
+     * @param css รหัสสีสำหรับ CSS
+     * @param color สีสำหรับ JavaFX
+     */
     private record Signal(String name, String css, Color color) { }
 
+    /** สัญญาณสีทั้ง 5 สี */
     private static final List<Signal> SIGNALS = List.of(
             new Signal("RED", "#ff5964", Color.web("#ff5964")),
             new Signal("BLUE", "#4da3ff", Color.web("#4da3ff")),
@@ -39,6 +53,7 @@ public final class SignalSequencePane extends StackPane {
             new Signal("PURPLE", "#b58cff", Color.web("#b58cff"))
     );
 
+    /** ห้อง Security Control ที่เล่นมินิเกม */
     private final SecurityControl securityControl;
     private final Runnable onCompleted;
     private final Runnable onClose;
@@ -51,18 +66,29 @@ public final class SignalSequencePane extends StackPane {
     private final Label feedback = new Label();
     private final Label timerLabel = new Label("10.0s");
 
+    /** ลำดับสีเป้าหมายของรอบปัจจุบัน */
     private final List<Signal> targetSequence = new ArrayList<>();
     private final List<Button> choiceButtons = new ArrayList<>();
 
+    /** ตัวนับถอยหลัง อัปเดตทุก 100 มิลลิวินาที */
     private final Timeline countdown;
 
     private VBox panel;
     private boolean closing;
 
+    /** เวลาเริ่มรอบปัจจุบัน (นาโนวินาที) */
     private long attemptStartedAt;
+    /** ตำแหน่งของสีถัดไปที่ต้องเลือก */
     private int nextIndex;
     private boolean finished;
 
+    /**
+     * สร้างมินิเกม ถ้าห้อง BREACHED หรืออยู่ในคูลดาวน์จะแสดงข้อความแทนการเริ่มเกม
+     *
+     * @param securityControl ห้อง Security Control
+     * @param onCompleted เรียกเมื่อเล่นสำเร็จและได้รับรางวัล
+     * @param onClose เรียกเมื่อปิดมินิเกม
+     */
     public SignalSequencePane(SecurityControl securityControl, Runnable onCompleted, Runnable onClose) {
         this.securityControl = securityControl;
         this.onCompleted = onCompleted;
@@ -145,6 +171,7 @@ public final class SignalSequencePane extends StackPane {
         playOpenAnimation();
     }
 
+    /** แอนิเมชันเฟดและขยายเมื่อเปิดมินิเกม */
     private void playOpenAnimation() {
         panel.setOpacity(0);
         panel.setScaleX(0.88);
@@ -165,6 +192,9 @@ public final class SignalSequencePane extends StackPane {
         new ParallelTransition(fade, scale).play();
     }
 
+    /**
+     * หยุดตัวนับและปิดมินิเกมพร้อมแอนิเมชัน แล้วเรียก {@code onClose}
+     */
     private void animateClose() {
         if (closing) return;
         closing = true;
@@ -188,6 +218,11 @@ public final class SignalSequencePane extends StackPane {
         transition.play();
     }
 
+    /**
+     * เริ่มรอบใหม่: สลับตำแหน่งปุ่ม รีเซ็ตตัวนับ และเริ่มจับเวลา 10 วินาที
+     *
+     * @param newSequence {@code true} เพื่อสุ่มลำดับเป้าหมายใหม่ หรือ {@code false} เพื่อใช้ลำดับเดิม
+     */
     private void newAttempt(boolean newSequence) {
         if (closing) return;
         if (securityControl.getStatus() == RoomStatus.BREACHED) {
@@ -232,6 +267,13 @@ public final class SignalSequencePane extends StackPane {
         countdown.playFromStart();
     }
 
+    /**
+     * คืนช่องแสดงสีเป้าหมาย
+     *
+     * @param index ลำดับที่ (เริ่มที่ 1)
+     * @param signal สีของลำดับนั้น
+     * @return ช่องแสดงสีเป้าหมาย
+     */
     private StackPane sequenceTile(int index, Signal signal) {
         Label number = new Label(String.valueOf(index));
         number.setTextFill(Color.WHITE);
@@ -254,6 +296,12 @@ public final class SignalSequencePane extends StackPane {
         return new StackPane(tile);
     }
 
+    /**
+     * คืนปุ่มสีที่ผู้เล่นคลิกได้
+     *
+     * @param signal สีของปุ่ม
+     * @return ปุ่มสีที่ผู้เล่นคลิกได้
+     */
     private Button signalButton(Signal signal) {
         Button button = new Button("●\n" + signal.name());
 
@@ -275,6 +323,12 @@ public final class SignalSequencePane extends StackPane {
         return button;
     }
 
+    /**
+     * ตรวจสีที่ผู้เล่นเลือกกับลำดับเป้าหมาย และจบเกมเมื่อเลือกครบ 5 สี
+     *
+     * @param chosen สีที่เลือก
+     * @param button ปุ่มที่ถูกคลิก
+     */
     private void chooseSignal(Signal chosen, Button button) {
         if (finished || closing) return;
 
@@ -327,6 +381,7 @@ public final class SignalSequencePane extends StackPane {
         }
     }
 
+    /** อัปเดตเวลาที่เหลือ และสุ่มลำดับใหม่เมื่อหมดเวลา */
     private void updateCountdown() {
         if (finished || closing) return;
 
@@ -350,6 +405,7 @@ public final class SignalSequencePane extends StackPane {
         }
     }
 
+    /** จบมินิเกมเพราะห้อง BREACHED */
     private void finishAsUnavailable() {
         finished = true;
         countdown.stop();
@@ -359,6 +415,7 @@ public final class SignalSequencePane extends StackPane {
         for (Button choice : choiceButtons) choice.setDisable(true);
     }
 
+    /** จบมินิเกมเพราะอยู่ในคูลดาวน์ */
     private void finishAsCooldown() {
         finished = true;
         countdown.stop();
@@ -371,10 +428,12 @@ public final class SignalSequencePane extends StackPane {
         for (Button choice : choiceButtons) choice.setDisable(true);
     }
 
+    /** หยุดตัวนับถอยหลังเมื่อมินิเกมถูกปิดจากภายนอก */
     public void dispose() {
         countdown.stop();
     }
 
+    /** หยุดตัวนับถอยหลัง */
     private void stopTimer() {
         countdown.stop();
     }
