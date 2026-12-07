@@ -8,3 +8,7 @@ build/*
 !build/libs/
 build/libs/*
 !build/libs/progmethProjectSaiLom-1.0.jar
+!build/docs/
+build/docs/*
+!build/docs/javadoc/
+!build/docs/javadoc/**
